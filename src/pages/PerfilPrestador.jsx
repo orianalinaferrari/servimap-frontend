@@ -6,6 +6,7 @@ import { IconoPrestador } from '../components/prestador/IconoPrestador'
 import { AuthContext } from '../context/authContextInstance'
 import EdicionNombreUsuario from '../components/perfil/EdicionNombreUsuario'
 import CambioContrasena from '../components/perfil/CambioContrasena'
+import { useRevisionAlVolver } from '../hooks/useRevisionAlVolver'
 
 export default function PerfilPrestador() {
   const auth = useContext(AuthContext)
@@ -18,7 +19,7 @@ export default function PerfilPrestador() {
   const [error, setError] = useState('')
   const [errorComentarios, setErrorComentarios] = useState('')
   const [mensaje, setMensaje] = useState('')
-  const [revision, setRevision] = useState(0)
+  const { revision, revalidar } = useRevisionAlVolver()
   // Un GET profesional iniciado antes del PATCH no debe restituir el nombre anterior.
   const perfilVisible = perfil && auth?.usuario?.nombre ? { ...perfil, nombre: auth.usuario.nombre } : perfil
   useEffect(() => {
@@ -34,7 +35,7 @@ export default function PerfilPrestador() {
   }
   return <main className="prestador-pagina prestador-perfil">
     {mensaje && <p role="status">{mensaje}</p>}
-    {error && <div role="alert"><p>{error}</p><button onClick={() => setRevision((n) => n + 1)}>Reintentar perfil</button></div>}
+    {error && <div role="alert"><p>{error}</p><button onClick={revalidar}>Reintentar perfil</button></div>}
     {!perfil && !error && <p role="status">Cargando perfil...</p>}
     {perfilVisible && (editando ? <FormularioPerfilPrestador perfil={perfilVisible} enSitio onGuardar={guardar} onCancelar={() => setEditando(false)} /> : <VistaPerfilPrestador perfil={perfilVisible} onEditar={editandoNombre ? undefined : () => { setEditando(true); setMensaje('') }} />)}
     {perfilVisible && <EdicionNombreUsuario deshabilitado={editando} onCambiarEdicion={valor => setSesionEditandoNombre(valor ? identidadCuenta : null)} />}

@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { listarPrestadores } from '../services/prestadoresService'
+import { listarPrestadores, listarMarcadores } from '../services/prestadoresService'
+import { useRevisionAlVolver } from '../hooks/useRevisionAlVolver'
 import { prepararFiltrosRemotos } from '../services/filtrosRemotosPrestadores'
 import FichaPrestadorRemota from './FichaPrestadorRemota'
 import { MapaPrestadores } from './mapa/MapaPrestadores'
@@ -36,10 +37,30 @@ export function BuscadorPrestadores({ prestadores, paginaInicial, calificaciones
   const [errorRemoto, setErrorRemoto] = useState('')
   const [consultaCargando, setConsultaCargando] = useState(null)
   const [pagina, setPagina] = useState(1)
-  const [revision, setRevision] = useState(0)
+  const { revision, revalidar } = useRevisionAlVolver()
+  const [mapaRemoto, setMapaRemoto] = useState(null)
+  const [errorMapa, setErrorMapa] = useState('')
+  const [revisionMapa, setRevisionMapa] = useState(0)
   const [consultaFallida, setConsultaFallida] = useState(null)
   const resultadosRef = useRef(null)
   const zonasId = useId()
+  const oficioMapa = catalogoOficios?.find(oficio => oficio.nombre === filtros.oficio)?.id
+  const consultaMapa = JSON.stringify({ oficioId: oficioMapa, revision, revisionMapa })
+  const mapaInicial = !oficioMapa && revision === 0 && revisionMapa === 0
+  useEffect(() => {
+    if (marcadoresPublicos === undefined || mapaInicial) return
+    let vigente = true
+    const temporizador = setTimeout(() => {
+      setErrorMapa('')
+      listarMarcadores({ oficioId: oficioMapa }).then(registros => {
+        if (vigente) setMapaRemoto(anterior => {
+          const previos = anterior && anterior.oficioId === oficioMapa ? anterior.registros : !oficioMapa ? marcadoresPublicos : null
+          return { consulta: consultaMapa, oficioId: oficioMapa, registros: previos && JSON.stringify(previos) === JSON.stringify(registros) ? previos : registros }
+        })
+      }).catch(fallo => { if (vigente) { setErrorMapa({ consulta: consultaMapa, mensaje: fallo.message }); setMapaRemoto({ consulta: consultaMapa, oficioId: oficioMapa, registros: [] }) } })
+    }, 300)
+    return () => { vigente = false; clearTimeout(temporizador) }
+  }, [marcadoresPublicos, mapaInicial, oficioMapa, consultaMapa])
   const filtrosRemotos = paginaInicial?.filtrosRemotos ?? remotos?.resultado.filtrosRemotos ?? false
   const preparados = prepararFiltrosRemotos({ zona: filtros.zona, presupuesto: filtros.precioMaximo })
   const errorFiltros = filtrosRemotos ? Object.values(preparados.errores)[0] : ''
@@ -70,8 +91,11 @@ export function BuscadorPrestadores({ prestadores, paginaInicial, calificaciones
   if (catalogoOficios) opciones.oficios = catalogoOficios.map((oficio) => oficio.nombre)
   const resultados = useMemo(() => filtrosRemotos ? listaActual : aplicarFiltrosPrestadores(listaActual, paginaActual?.paginada ? '' : termino,
     paginaActual?.paginada ? { zona: filtros.zona, precioMaximo: filtros.precioMaximo } : filtros), [listaActual, termino, filtros, paginaActual, filtrosRemotos])
-  // /mapa sigue siendo independiente: no se conocen sus filtros globales.
-  const marcadoresVisibles = marcadoresPublicos ?? resultados
+  // Oficio se resuelve sobre todos los marcadores en backend; el promedio está en el DTO.
+  const marcadoresBase = mapaRemoto && mapaRemoto.oficioId === oficioMapa ? mapaRemoto.registros : !oficioMapa ? marcadoresPublicos : SIN_REGISTROS
+  const marcadoresFiltrados = useMemo(() => (marcadoresBase ?? SIN_REGISTROS).filter(marcador =>
+    filtros.calificacionMinima === '' || (Number.isFinite(marcador.promedio) && marcador.promedio >= Number(filtros.calificacionMinima))), [marcadoresBase, filtros.calificacionMinima])
+  const marcadoresVisibles = marcadoresPublicos === undefined ? resultados : marcadoresFiltrados
   const filtrosLocales = !filtrosRemotos && Boolean(filtros.zona || filtros.precioMaximo !== '')
   const cargando = !errorFiltros && (consultaCargando === consulta || pendiente)
   const errorActual = consultaFallida === consulta ? errorRemoto : ''
@@ -94,8 +118,10 @@ export function BuscadorPrestadores({ prestadores, paginaInicial, calificaciones
     setFiltros({ ...FILTROS_INICIALES })
   }
 
+  function volverDeFicha() { setPrestadorSeleccionadoId(null); revalidar() }
+
   if (prestadorSeleccionadoId !== null && catalogoOficios) {
-    return <FichaPrestadorRemota key={prestadorSeleccionadoId} id={prestadorSeleccionadoId} referencia={ubicacionReferencia} onVolver={() => setPrestadorSeleccionadoId(null)} />
+    return <FichaPrestadorRemota key={prestadorSeleccionadoId} id={prestadorSeleccionadoId} referencia={ubicacionReferencia} onVolver={volverDeFicha} />
   }
   if (prestadorSeleccionado) {
     return (
@@ -111,7 +137,7 @@ export function BuscadorPrestadores({ prestadores, paginaInicial, calificaciones
   return (
     <section className="buscador-prestadores">
       {cargando && <p role="status">Actualizando búsqueda...</p>}
-      {errorActual && <div role="alert"><p>{errorActual}</p><button type="button" onClick={() => { setConsultaFallida(null); setRevision(valor => valor + 1) }}>Reintentar búsqueda</button></div>}
+      {errorActual && <div role="alert"><p>{errorActual}</p><button type="button" onClick={() => { setConsultaFallida(null); revalidar() }}>Reintentar búsqueda</button></div>}
       <div className="filtros-prestadores">
         <h2>Buscar profesionales</h2>
         <div className="filtros-campo filtros-busqueda">
@@ -220,7 +246,11 @@ export function BuscadorPrestadores({ prestadores, paginaInicial, calificaciones
         </div>
       </div>
 
-      {marcadoresPublicos && <p className="directorio-aclaracion" role="note">El mapa es independiente de la página y muestra las ubicaciones públicas recibidas. Por ahora no refleja los filtros del listado; su alcance y filtros están pendientes de confirmación.</p>}
+      {marcadoresPublicos && <>
+        <p className="directorio-aclaracion" role="note">El mapa es independiente de las páginas: hasta 200 prestadores disponibles con coordenadas aproximadas. Aplica oficio y calificación mínima. Texto, zona y presupuesto solo filtran el listado: el mapa no tiene zona, precio ni todos los oficios para reproducir esos filtros. No representa a todos los prestadores de la plataforma.</p>
+        {!mapaInicial && mapaRemoto?.consulta !== consultaMapa && <p role="status">Actualizando ubicaciones públicas...</p>}
+        {errorMapa?.consulta === consultaMapa && <div role="alert"><p>No se pudieron actualizar las ubicaciones: {errorMapa.mensaje}</p><button type="button" onClick={() => setRevisionMapa(valor => valor + 1)}>Reintentar mapa</button></div>}
+      </>}
       <MapaPrestadores
         prestadores={marcadoresVisibles}
         onSeleccionar={setPrestadorSeleccionadoId}

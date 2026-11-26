@@ -66,10 +66,11 @@ export async function listarPrestadores(parametros = {}) {
   return { ...resultado, filtrosRemotos }
 }
 export const obtenerPrestador = async (id) => adaptarPrestador(await apiRequest(`/api/prestadores/${encodeURIComponent(id)}`, { autenticar: false }))
-export async function listarMarcadores(parametros = {}) {
-  const datos = await apiRequest('/api/prestadores/mapa', { autenticar: false, parametros })
+export async function listarMarcadores({ oficioId } = {}) {
+  const datos = await apiRequest('/api/prestadores/mapa', { autenticar: false, parametros: { oficioId }, cache: 'no-store' })
   if (!Array.isArray(datos) || datos.some(dato => !dato ||
-      !['string', 'number'].includes(typeof dato.id) || typeof dato.nombre !== 'string' ||
+      !['string', 'number'].includes(typeof dato.id) || !String(dato.id).trim() || (typeof dato.id === 'number' && !Number.isFinite(dato.id)) || typeof dato.nombre !== 'string' ||
+      (dato.promedio != null && (!Number.isFinite(dato.promedio) || dato.promedio < 0 || dato.promedio > 5)) ||
       ['oficioPrincipal', 'zonaCobertura'].some(campo => dato[campo] != null && typeof dato[campo] !== 'string'))) {
     throw new Error('El servidor devolvió ubicaciones públicas no válidas.')
   }
