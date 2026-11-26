@@ -205,9 +205,6 @@ function PanelPrestador() {
                         <strong>
                           {obtenerNombreServicio(solicitud)}
                         </strong>
-                        <p>
-                          ID de solicitud: {solicitud.id ?? 'No disponible'}
-                        </p>
                       </div>
 
                       <span className="panel-prestador-estado">

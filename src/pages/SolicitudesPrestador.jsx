@@ -50,7 +50,7 @@ function DetalleSolicitudPrestador({ solicitud, onCerrar }) {
   return (
     <section className="solicitudes-prestador-detalle">
       <div className="solicitudes-prestador-encabezado">
-        <h3>Detalle de solicitud · ID: {solicitud.id}</h3>
+        <h3>Detalle de solicitud</h3>
         <button type="button" onClick={onCerrar}>
           Cerrar detalle
         </button>
@@ -287,10 +287,8 @@ function SolicitudesPrestador() {
                     <strong>Cliente:</strong>{' '}
                     {obtenerNombreCliente(solicitud)}
                   </p>
+                  {!mostrandoDetalle && <p>{mostrarValor(solicitud.descripcion)}</p>}
 
-                  <p>
-                    <strong>ID de solicitud:</strong> {solicitud.id}
-                  </p>
 
                   <div className="solicitudes-prestador-acciones">
                     {acciones.verDetalle && (
