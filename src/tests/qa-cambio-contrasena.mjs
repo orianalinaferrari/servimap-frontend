@@ -3,11 +3,22 @@ import assert from 'node:assert/strict'
 import { crearApiSimulada } from '../../scripts/qa/api-simulada.mjs'
 import { iniciarDemo } from '../../scripts/qa/demo-local.mjs'
 import { ejecutarRecorridoDemo } from '../../scripts/qa/runner-demo.mjs'
+const probarNombre = process.argv.includes('--con-nombre')
 
 for (const rol of ['CLIENTE', 'PRESTADOR']) {
   const fixture = crearApiSimulada()
   let cambios = 0
+  let nombreConfirmado = null
   const api = { responder(peticion) {
+    const rutaApi = new URL(peticion.url).pathname
+    if (probarNombre && rutaApi === '/api/auth/me') {
+      if (peticion.method === 'PATCH') {
+        assert.deepEqual(Object.keys(peticion.body), ['nombre'], 'Solo nombre editable')
+        nombreConfirmado = peticion.body.nombre.trim()
+      }
+      const perfil = fixture.responder({ ...peticion, method: 'GET' })
+      return nombreConfirmado && perfil.status === 200 ? { ...perfil, body: { ...perfil.body, nombre: nombreConfirmado } } : perfil
+    }
     if (new URL(peticion.url).pathname !== '/api/auth/me/password') return fixture.responder(peticion)
     assert.equal(peticion.method, 'PATCH', 'Método confirmado')
     assert.ok(peticion.headers.authorization?.startsWith('Bearer '), 'Autenticado')
@@ -20,7 +31,7 @@ for (const rol of ['CLIENTE', 'PRESTADOR']) {
   const demo = await iniciarDemo({ api, rol, puertoWeb: 4196, puertoApi: 4197, rutaInicial: ruta })
   try {
     await ejecutarRecorridoDemo({ nombre: `contrasena-${rol.toLowerCase()}`, apiOrigin: 'http://127.0.0.1:4197', url: 'http://127.0.0.1:4196' + ruta,
-      recorrido: async ({ cdp, ev, until, check, click, screens }) => {
+      recorrido: async ({ cdp, ev, until, check, click, screens, fill }) => {
         await until('[...document.querySelectorAll("button")].some(b=>b.textContent==="Cambiar contraseña")', 'Cuenta lista')
         await click('Cambiar contraseña')
         check(await ev('document.activeElement.name==="passwordActual"'), 'Foco inicial')
@@ -36,6 +47,13 @@ for (const rol of ['CLIENTE', 'PRESTADOR']) {
           });
         })()`)
         check(await ev('!document.body.innerText.includes(document.querySelector("input[name=passwordNueva]").value)'), 'Sin exposición en texto visible')
+        if (probarNombre) {
+          await click('Editar nombre')
+          await fill('cuenta-nombre', 'Nombre QA actualizado')
+          await click('Guardar cambios')
+          await until('document.body.innerText.includes("Nombre actualizado en el servidor.")', 'Nombre confirmado')
+          check(await ev('!!document.querySelector("input[name=passwordNueva]")'), 'Contraseña permanece abierta al cambiar nombre')
+        }
         await screens('formulario-contrasena')
         await click('Guardar contraseña')
         await until('document.body.innerText.includes("Contraseña actualizada.")', 'Confirmación')
@@ -45,6 +63,11 @@ for (const rol of ['CLIENTE', 'PRESTADOR']) {
         await click('Cancelar')
         await until('document.activeElement.textContent==="Cambiar contraseña"', 'Retorno del foco')
         check(await ev('!localStorage.length && sessionStorage.length===1 && !!sessionStorage.getItem("servimap-jwt")'), 'Almacenamiento solo JWT')
+        if (probarNombre) {
+          await cdp('Page.navigate', { url: 'http://127.0.0.1:4196' + ruta })
+          await until('[...document.querySelectorAll("h2")].some(e=>e.textContent==="Nombre QA actualizado")', 'Nombre confirmado al recargar API simulada')
+          check(await ev('!document.querySelector("input[type=password]")'), 'Sin campos sensibles al recargar')
+        }
         return 'Cambio de contraseña ' + rol + ', contrato simulado'
       } })
     assert.equal(process.exitCode || 0, 0, 'QA de navegador aprobado')

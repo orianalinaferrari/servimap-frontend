@@ -20,6 +20,8 @@ beforeEach(() => {
     if (config.method === 'PATCH') {
       const accion = url.pathname.split('/').at(-1)
       solicitud = { ...solicitud, estado: { aceptar: 'ACEPTADA', finalizar: 'FINALIZADA', rechazar: 'RECHAZADA', cancelar: 'CANCELADA' }[accion] }
+      if (accion === 'aceptar') solicitud.fechaAceptacion = '2026-11-26T01:00:00Z'
+      if (accion === 'finalizar') solicitud.fechaFinalizacion = '2026-11-27T01:00:00Z'
       return respuesta(solicitud)
     }
     expect(url.pathname).toBe('/api/solicitudes')
@@ -34,25 +36,25 @@ describe('Transiciones desde componentes con HTTP simulado', () => {
     ['prestador', SolicitudesPrestador, '2026-11-03T01:30:00.000Z', '02/11/2026'],
     ['cliente', SolicitudesCliente, null, 'No disponible'],
     ['prestador', SolicitudesPrestador, 'fecha inválida', 'No disponible'],
-  ])('presenta la fecha de creación real para %s: %s', async (_, Pagina, fechaCreacion, esperado) => {
+  ])('presenta la fecha de creación real para %s: %#', async (_, Pagina, fechaCreacion, esperado) => {
     solicitud.fechaCreacion = fechaCreacion
     render(<MemoryRouter><Pagina /></MemoryRouter>)
     fireEvent.click(await screen.findByRole('button', { name: 'Ver detalle' }))
-    expect(screen.getByText(esperado)).toBeInTheDocument()
-    expect(screen.queryByText('Fecha de aceptación')).not.toBeInTheDocument()
-    expect(screen.queryByText('Fecha de finalización')).not.toBeInTheDocument()
+    expect(screen.getByText('Fecha de creación').nextElementSibling).toHaveTextContent(esperado)
+    expect(screen.getByText('Fecha de aceptación').nextElementSibling).toHaveTextContent('No disponible')
+    expect(screen.getByText('Fecha de finalización').nextElementSibling).toHaveTextContent('No disponible')
     expect(http.mock.calls.every(([, config]) => config.method !== 'PATCH')).toBe(true)
   })
 
-  it.each([['cliente', SolicitudesCliente], ['prestador', SolicitudesPrestador]])('muestra el UUID completo como ID y abre/cierra su detalle para %s', async (_, Pagina) => {
+  it.each([['cliente', SolicitudesCliente], ['prestador', SolicitudesPrestador]])('conserva UUID solo para operar y abre/cierra su detalle para %s', async (_, Pagina) => {
     render(<MemoryRouter><Pagina /></MemoryRouter>)
-    const etiqueta = await screen.findByText('ID de solicitud:')
-    expect(etiqueta.parentElement).toHaveTextContent(`ID de solicitud: ${solicitudId}`)
-    fireEvent.click(screen.getByRole('button', { name: 'Ver detalle' }))
-    expect(screen.getByRole('heading', { name: `Detalle de solicitud · ID: ${solicitudId}` })).toBeInTheDocument()
+    fireEvent.click(await screen.findByRole('button', { name: 'Ver detalle' }))
+    expect(document.body).not.toHaveTextContent(solicitudId)
+    expect(document.body).not.toHaveTextContent(clienteId)
+    expect(screen.getByRole('heading', { name: 'Detalle de solicitud' })).toBeInTheDocument()
     expect(screen.getByText('Trabajo de prueba')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Cerrar detalle' }))
-    expect(screen.queryByRole('heading', { name: `Detalle de solicitud · ID: ${solicitudId}` })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Detalle de solicitud' })).toBeNull()
     expect(solicitud).toMatchObject({ id: solicitudId, clienteId, cliente: { id: clienteId }, prestadorId, prestador: { id: prestadorId }, oficioId: 'o1' })
     expect(http.mock.calls.every(([, config]) => config.method !== 'PATCH')).toBe(true)
   })
@@ -67,6 +69,9 @@ describe('Transiciones desde componentes con HTTP simulado', () => {
     expect(solicitud).toMatchObject({ id: solicitudId, clienteId, prestadorId, oficioId: 'o1' })
     expect(screen.queryByRole('button', { name: 'Aceptar solicitud' })).toBeNull()
     expect(screen.queryByText(/pendiente de confirmación/i)).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Ver detalle' }))
+    expect(screen.getByText('Fecha de aceptación').nextElementSibling).toHaveTextContent('25/11/2026')
+    expect(screen.getByText('Fecha de finalización').nextElementSibling).toHaveTextContent('26/11/2026')
   })
   it('confirma el rechazo sin permitir finalizar', async () => {
     render(<MemoryRouter><SolicitudesPrestador /></MemoryRouter>)

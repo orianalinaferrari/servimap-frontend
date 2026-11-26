@@ -44,7 +44,7 @@ await ejecutarRecorridoDemo({ nombre: 'prestador', apiOrigin: 'http://127.0.0.1:
   await until('!document.body.textContent.includes("Cargando solicitudes recibidas...") && !!document.querySelector(".solicitudes-prestador")','Solicitudes');
   await screens('solicitudes');
   if(escenario.includes('completo')&&!escenario.includes('incompleto')){
-   const card='[...document.querySelectorAll(".solicitudes-prestador-tarjeta")].find(e=>e.textContent.includes("00000000-0000-4000-8000-000000000601"))';
+   const card='[...document.querySelectorAll(".solicitudes-prestador-tarjeta")].find(e=>e.textContent.includes("Revisión de pérdida de agua en cocina (QA)."))';
    await click('Ver detalle',card);
    check(await ev(String.raw`(() => { const etiqueta = [...document.querySelectorAll('.solicitudes-prestador-detalle dt')].find(e => e.textContent === 'Fecha de creación'); return /^\d{2}\/\d{2}\/\d{4}$/.test(etiqueta.nextElementSibling.textContent) })()`),'Fecha de creación argentina en prestador');
    await screens('solicitud-detalle');await click('Cerrar detalle');
@@ -54,7 +54,7 @@ await ejecutarRecorridoDemo({ nombre: 'prestador', apiOrigin: 'http://127.0.0.1:
    await until(card+'.querySelector("[data-estado]").dataset.estado==="ACEPTADA"','Aceptada');check(true,'Aceptar solicitud');
    await click('Marcar trabajo como terminado',card);await click('Confirmar trabajo terminado',card);
    await until(card+'.querySelector("[data-estado]").dataset.estado==="FINALIZADA"','Finalizada');check(true,'Finalizar solicitud');
-   const other=card.replaceAll('000000000601','000000000602');
+   const other=card.replaceAll('Revisión de pérdida de agua en cocina (QA).','Instalación de luminaria en comedor (QA).');
    await click('Rechazar solicitud',other);await click('Confirmar rechazo',other);
    await until(other+'.querySelector("[data-estado]").dataset.estado==="RECHAZADA"','Rechazada');check(true,'Rechazar solicitud');
    await capture('solicitudes-actualizadas');

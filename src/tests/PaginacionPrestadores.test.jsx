@@ -87,8 +87,9 @@ describe('Directorio paginado con HTTP simulado', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Anterior' }))
     await screen.findByText('Página 1 de 2')
     const mapa = http.mock.calls.filter(([url]) => new URL(url).pathname.endsWith('/mapa'))
-    expect(mapa).toHaveLength(1)
-    expect(new URL(mapa[0][0]).search).toBe('')
+    // Volver de la ficha revalida reputación; cambiar de página no consulta el mapa.
+    expect(mapa).toHaveLength(2)
+    expect(mapa.every(([url]) => new URL(url).search === '')).toBe(true)
   })
   it('distingue filtros locales, conserva total remoto y reinicia la página', async () => {
     render(<DirectorioPrestadores />)
@@ -100,7 +101,7 @@ describe('Directorio paginado con HTTP simulado', () => {
     expect(screen.getByText('Total informado por el servidor: 51 (sin aplicar zona ni precio máximo).')).toBeVisible()
     expect(screen.getByText('No hay coincidencias en esta página. Puede haber resultados en otras páginas.')).toBeVisible()
     expect(peticiones().every(url => !url.searchParams.has('precioMax') && !url.searchParams.has('zona'))).toBe(true)
-    expect(screen.getByText(/Por ahora no refleja los filtros del listado/)).toBeVisible()
+    expect(screen.getByText(/Texto, zona y presupuesto solo filtran el listado/)).toBeVisible()
   })
   it('reinicia en 1 al buscar y descarta una respuesta de búsqueda anterior', async () => {
     render(<DirectorioPrestadores />)

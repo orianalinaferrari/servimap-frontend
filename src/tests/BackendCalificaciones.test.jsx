@@ -1,4 +1,4 @@
-﻿import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import { PanelAdministracion } from '../components/PanelAdministracion'
@@ -22,11 +22,11 @@ describe('Calificaciones y moderación reales',()=>{
   it('modera por PATCH, conserva datos del servidor y muestra nombres ausentes como IDs',async()=>{
     const inicial={id:'c1',prestadorId:'p1',clienteId:'u1',puntaje:3,comentario:'Texto a moderar',moderada:false}
     const http=instalarHttp((url,config)=>config.method==='PATCH'?respuesta({...inicial,moderada:true,motivoModeracion:JSON.parse(config.body).motivo}):respuesta([inicial]))
-    render(<PanelAdministracion/>);fireEvent.click(await screen.findByRole('button',{name:'Ocultar comentario de Cliente u1'}));fireEvent.change(screen.getByLabelText('Motivo de la moderación'),{target:{value:'Motivo válido'}});fireEvent.click(screen.getByRole('button',{name:'Confirmar'}));expect(await screen.findByText('Motivo: Motivo válido')).toBeInTheDocument();expect(http.mock.calls.find(([,config])=>config.method==='PATCH')[0]).toBe(BASE+'/api/calificaciones/c1/moderacion')
+    render(<PanelAdministracion/>);fireEvent.click(await screen.findByRole('button',{name:'Ocultar comentario de Cliente'}));fireEvent.change(screen.getByLabelText('Motivo de la moderación'),{target:{value:'Motivo válido'}});fireEvent.click(screen.getByRole('button',{name:'Confirmar'}));expect(await screen.findByText('Motivo: Motivo válido')).toBeInTheDocument();expect(http.mock.calls.find(([,config])=>config.method==='PATCH')[0]).toBe(BASE+'/api/calificaciones/c1/moderacion')
   })
   it('una moderación rechazada conserva el comentario publicado y no confirma éxito',async()=>{
     const inicial={id:'c1',prestadorId:'p1',clienteId:'u1',puntaje:3,comentario:'Texto publicado',moderada:false}
     instalarHttp((url,config)=>config.method==='PATCH'?respuesta({error:'Sin permisos para moderar'},403):respuesta([inicial]))
-    render(<PanelAdministracion/>);fireEvent.click(await screen.findByRole('button',{name:'Ocultar comentario de Cliente u1'}));fireEvent.change(screen.getByLabelText('Motivo de la moderación'),{target:{value:'Motivo'}});fireEvent.click(screen.getByRole('button',{name:'Confirmar'}));expect(await screen.findByRole('alert')).toHaveTextContent('Sin permisos');expect(screen.getByText('Texto publicado')).toBeInTheDocument();expect(within(screen.getByRole('button',{name:'Confirmar'}).closest('form')).getByLabelText('Motivo de la moderación')).toHaveValue('Motivo')
+    render(<PanelAdministracion/>);fireEvent.click(await screen.findByRole('button',{name:'Ocultar comentario de Cliente'}));fireEvent.change(screen.getByLabelText('Motivo de la moderación'),{target:{value:'Motivo'}});fireEvent.click(screen.getByRole('button',{name:'Confirmar'}));expect(await screen.findByRole('alert')).toHaveTextContent('Sin permisos');expect(screen.getByText('Texto publicado')).toBeInTheDocument();expect(within(screen.getByRole('button',{name:'Confirmar'}).closest('form')).getByLabelText('Motivo de la moderación')).toHaveValue('Motivo')
   })
 })
