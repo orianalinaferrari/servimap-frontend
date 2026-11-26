@@ -16,6 +16,7 @@ export function AuthProvider({ children }) {
   const [cargando, setCargando] = useState(true)
   const [sesionExpirada, setSesionExpirada] = useState(false)
   const version = useRef(0)
+  const versionSesion = useRef(0)
   const [claveSesion, setClaveSesion] = useState(0)
   const [fotoSesion, setFotoSesion] = useState(null)
   const esPrestador = normalizarRol(usuario?.rol) === ROLES.PRESTADOR
@@ -44,6 +45,7 @@ export function AuthProvider({ children }) {
     const expirar = () => {
       version.current += 1
       setClaveSesion(clave => clave + 1)
+      versionSesion.current += 1
       setUsuario(null)
       setFotoSesion(null)
       setSesionExpirada(true)
@@ -129,13 +131,13 @@ export function AuthProvider({ children }) {
   }, [usuario])
 
   const cambiarContrasena = useCallback(async (datos) => {
-    const actual = version.current
+    const actual = versionSesion.current
     const token = obtenerToken()
     if (!token || !usuario?.id || ![ROLES.CLIENTE, ROLES.PRESTADOR].includes(normalizarRol(usuario.rol))) {
       throw new Error('Debés iniciar sesión para cambiar tu contraseña.')
     }
     const confirmacion = await cambiarContrasenaCuenta(datos, { token })
-    if (actual !== version.current || obtenerToken() !== token) {
+    if (actual !== versionSesion.current || obtenerToken() !== token) {
       throw new Error('La sesión cambió durante la operación. No se confirma el cambio en esta sesión.')
     }
     return confirmacion
@@ -146,6 +148,7 @@ export function AuthProvider({ children }) {
 
     version.current += 1
     setClaveSesion(clave => clave + 1)
+    versionSesion.current += 1
     setFotoSesion(null)
     setUsuario(sesion)
     setSesionExpirada(false)
@@ -158,6 +161,7 @@ export function AuthProvider({ children }) {
 
     version.current += 1
     setClaveSesion(clave => clave + 1)
+    versionSesion.current += 1
     setFotoSesion(null)
     setUsuario(null)
     setSesionExpirada(false)
