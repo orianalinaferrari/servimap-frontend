@@ -1,5 +1,8 @@
 # Integración de ServiMap con el backend
 
+Actualización 26/11: ver [cierre local y dependencias definitivas](cierre-frontend-2026-11-26.md).
+Las referencias de auditoría de esta sección son históricas; no prueban la release desplegada.
+
 ## Referencia y alcance
 
 Rama frontend: `feature/integracion-backend-servimap`, desde `7f6fd86` de `feature/google-maps-servimap`. Backend inspeccionado en un clon temporal externo, sin cambios: `valenbalda/servimap-backend`, commit `f47eecd` (rama predeterminada `develop`). Se revisaron Swagger, rutas, controladores, servicios, permisos y `prisma/schema.prisma`; la documentación publicada también responde y contiene las rutas de mapa y solicitudes.
@@ -32,12 +35,13 @@ Los IDs de usuario, perfil de prestador, oficio y solicitud son strings distinto
 | Catálogo | GET `/api/oficios` | Array de oficios activos `{id,nombre,categoria,activo}`, público. |
 | Directorio | GET `/api/prestadores` | `page` desde 1 y `limit` 1–50; respuesta `registros,totalRegistros,pagina,limite,totalPaginas`. Array antiguo sin totales globales. `zona`/`presupuesto` remotos preparados para #57 bajo [activación explícita por origen](filtros-remotos-prestadores.md); por defecto siguen locales. Los demás filtros se conservan. |
 | Ficha | GET `/api/prestadores/:id` | Datos públicos, contactos, reputación, comentarios sin moderados. |
-| Mapa | GET `/api/prestadores/mapa` | Array público independiente, coordenadas aproximadas y `oficioPrincipal`. No se recorta a la página del listado ni se envían filtros no confirmados. Alcance definitivo pendiente del backend. Nunca se consulta `/me` para construir marcadores. |
+| Mapa | GET `/api/prestadores/mapa` | Array independiente, hasta 200 disponibles con coordenadas aproximadas. Solo `oficioId` remoto; promedio permite calificación mínima local. Sin zona/precio/todos los oficios en DTO. No se recorta al listado ni se usa `/me` para marcadores. |
 | Perfil | GET/PUT `/api/prestadores/me` | PRESTADOR. PUT: descripción profesional, foto, zona, coordenadas numéricas, precios, teléfono, WhatsApp, email de contacto y disponible. |
 | Oficios propios | PUT `/api/prestadores/me/oficios` | PRESTADOR, `{oficioIds:[...]}`; reemplaza selección. Lista vacía permitida. |
 | Comentarios recibidos | GET `/api/prestadores/me/calificaciones` | PRESTADOR, array sin moderados. |
 | Crear solicitud | POST `/api/solicitudes` | CLIENTE, `{prestadorId,oficioId,descripcion,direccion?,contactoPreferido?}`. PENDIENTE, 201. Descripción 1–1000. |
 | Mis solicitudes | GET `/api/solicitudes` | CLIENTE/PRESTADOR, array con oficio, cliente/prestador resumidos y `calificada`. |
+| Fechas de solicitudes | GET y transiciones `/api/solicitudes` | #56 agrega `fechaAceptacion`/`fechaFinalizacion`, ISO UTC con Z o null. La UI no infiere fechas históricas y las presenta en Argentina. Despliegue/migración pendientes. |
 | Transiciones | PATCH `/api/solicitudes/:id/aceptar`, `/rechazar`, `/finalizar`, `/cancelar` | Prestador dueño acepta/rechaza PENDIENTE y finaliza ACEPTADA; cliente dueño cancela PENDIENTE o ACEPTADA. Se vuelve a consultar la lista tras confirmar. 403/404/409 preservan el estado previo. |
 | Calificación | POST `/api/calificaciones` | CLIENTE dueño, `{solicitudId,puntaje,comentario}`; FINALIZADA y no calificada. Puntaje entero 1–5, comentario ≤500. |
 | Editar comentario | PATCH `/api/calificaciones/:id/comentario` | Servicio disponible para comentario propio no moderado. La UI solo dispone del detalle recién creado; ver limitaciones siguientes. |

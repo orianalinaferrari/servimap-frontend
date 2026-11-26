@@ -1,5 +1,18 @@
 # Registro de defectos – Frontend ServiMap (F-26)
 
+## Integración local — 26/11/2026
+
+| Defecto | Causa | Resolución y evidencia |
+| --- | --- | --- |
+| CIERRE-01: nombre invalida éxito de contraseña concurrente | Contador de revalidación compartido con identidad de sesión | versionSesion independiente para contraseña; CierreFrontend, ambos roles |
+| CIERRE-02: popup se cierra al re-renderizar listado | Nueva referencia de marcadores filtrados equivalentes | Memoización por datos/filtro del mapa; MapaPrestadoresUI conserva popup |
+| CIERRE-03: reputación puede quedar antigua al recuperar vista | No había revalidación al foco/visibilidad o retorno de ficha | Reconsulta sin polling; CierreFrontend verifica listado/ficha/mapa/moderación |
+| CIERRE-04: textos muestran UUID internos sin contrato público | IDs usados como rótulos de negocio | Retiro de UUID visibles, operaciones intactas; TransicionesBackendQA |
+| CIERRE-05: marcadores desaparecen durante revalidación | Se vaciaba el conjunto al cambiar revisión, aun con el mismo oficio | Conservar últimos confirmados durante carga y referencias equivalentes; CierreFrontend y QA final |
+
+Estado: corregidos y probados localmente, no publicados. No atribuye CI/Sonar ni
+integración real. PE-01 y sus protecciones originales se conservan. Ver [cierre](cierre-frontend-2026-11-26.md).
+
 Responsable: Joaquim Oliveira
 Fecha original: 26/10/2026. Estado revisado para la entrega: 29/10/2026.
 

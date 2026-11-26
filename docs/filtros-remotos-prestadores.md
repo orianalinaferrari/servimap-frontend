@@ -1,5 +1,9 @@
 # Zona y presupuesto remotos — preparación del contrato backend #57
 
+Integración local 26/11: se conserva esta activación deshabilitada. El mapa ahora
+aplica exclusivamente oficioId remoto y promedio local, con límites explícitos;
+zona/presupuesto continúan solo en listado. Ver [cierre](cierre-frontend-2026-11-26.md).
+
 Base frontend: `44fe5a9`. El PR backend #57 está abierto: este trabajo no afirma
 que se haya integrado ni desplegado. No cambia el mapa ni los otros dominios.
 

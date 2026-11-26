@@ -1,5 +1,10 @@
 # Preparación para Vercel — 29/10/2026
 
+Para la integración de correcciones del 26/11/2026, el orden de backend/frontend,
+activación #57, preview, pruebas reales y rollback vigente está en el
+[plan de cierre](cierre-frontend-2026-11-26.md#plan-seguro-y-rollback-sin-ejecutar).
+Este documento conserva la preparación de infraestructura anterior; no autoriza despliegues.
+
 Base: `feature/validacion-final-servimap`, commit `1074c960685666979f9b85575e7eb237c9c44704`, limpia y sincronizada antes de crear `feature/deploy-servimap`. No se modificaron backend, otras ramas, cuentas ni producción.
 
 ## Configuración preparada

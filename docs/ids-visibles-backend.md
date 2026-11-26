@@ -1,5 +1,12 @@
 # Identificadores visibles: auditoría y contrato pendiente
 
+Actualización 26/11/2026: en la integración local se retiran los UUID de los
+textos visibles de solicitudes/actividad y respaldos de identidad en moderación.
+Se conservan internamente para las operaciones existentes; no se inventa un código
+público. El enunciado de #4/#5 sigue sin definición inequívoca. La presentación
+histórica de UUID descrita abajo queda sustituida por este alcance de privacidad.
+Ver [cierre y pregunta de aceptación](cierre-frontend-2026-11-26.md).
+
 ## Estado comprobado (03/11/2026)
 
 La parte de presentación puede corregirse con los datos existentes. El nuevo

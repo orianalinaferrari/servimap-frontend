@@ -1,5 +1,11 @@
 # ServiMap
 
+**Cierre local 26/11/2026:** integración de paginación, filtros remotos apagados,
+nombre y contraseña, fechas, mapa y regresiones. Estado vigente, contratos,
+dependencias de backend/profesora y plan de despliegue/rollback en
+[cierre integral del frontend](docs/cierre-frontend-2026-11-26.md). No está publicado
+ni certifica integración real. Las métricas/auditorías históricas de abajo conservan su fecha.
+
 **Revisión del PR #31 (30/10/2026):** en `feature/sonarqube-seguridad-servimap`: 508 tests, lint/build correctos, audit npm con 0 vulnerabilidades y cobertura fusionada de 77,20% global (93,07% en `src`). La ejecución pull_request #37 del commit `064978e` aprobó CI y el Gate con cobertura nueva 94,1%, ratings A/A/A y hotspots 100%. Tras la estabilización (`9b61e2f`), las ejecuciones push #38 y pull_request #39 terminaron en éxito; también #40/#41 del commit `8a452ec` (redirección por rol). **Cambios locales posteriores, sin commit:** perfil de solo lectura del cliente, completar perfil del prestador tras el login y avatar con iniciales; 553 tests, lint/build y QA de navegador correctos; cobertura local fusionada 78,46% global (líneas + ramas) y 90,94% en `src`. Ver [causas, cambios y evidencia](docs/seguridad-sonarqube.md); las cifras de la entrega original que siguen son históricas respecto de esta revisión.
 
 Frontend de una plataforma de servicios del hogar, desarrollado con **React y Vite** para la materia **Construcción de Software**. Conecta clientes con prestadores mediante un directorio, un mapa y un circuito de solicitudes, calificaciones y administración.

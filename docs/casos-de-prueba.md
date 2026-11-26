@@ -1,5 +1,21 @@
 # Casos de prueba – Frontend ServiMap (F-26)
 
+## Regresión de cierre local — 26/11/2026
+
+| Caso | Evidencia automatizada | Resultado local |
+| --- | --- | --- |
+| Fechas nuevas/históricas y null, ambos roles | CierreFrontend + TransicionesBackendQA | Aprobado con HTTP simulado |
+| Nombre y contraseña simultáneos sin cambiar sesión | CierreFrontend; QA cuenta `--con-nombre` | Aprobado; recarga simulada, no backend real |
+| Oficio remoto y promedio local del mapa; DTO inválido, errores y respuestas tardías | CierreFrontend; MapaPrestadoresUI | Aprobado |
+| Paginación, filtros remotos apagados/activados por contrato y PE-01 | PaginacionPrestadores; FiltrosRemotosPrestadores; BusquedaZonaNula | Aprobado |
+| Recuperar reputación al volver a vista y moderación confirmada | CierreFrontend; BackendCalificaciones | Aprobado |
+| Oficio 409 sin duplicar ni perder borrador | CierreFrontend | Aprobado en alta y edición |
+| Foto fallida/nueva URL, credenciales, contenido activo y HTTPS | CierreFrontend; FotoPrestador | Aprobado |
+| UUID ausentes en textos y operaciones conservadas | TransicionesBackendQA; SolicitudesVariantes; QA navegador | Ver resultados finales en cierre |
+
+Suite final y cobertura documentadas en [cierre](cierre-frontend-2026-11-26.md).
+No se eliminan los casos históricos que siguen a continuación.
+
 > Evidencia histórica del prototipo del 26/10; sus nombres y cantidades son fixtures, no datos actuales de la API. La aceptación vigente y sus límites están en [entrega final](entrega-final.md).
 
 Responsable: Joaquim Oliveira
