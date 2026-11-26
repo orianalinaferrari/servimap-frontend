@@ -18,6 +18,10 @@ function CamposDetalleSolicitud({ solicitud, formatear }) {
 
       <dt>Fecha de creación</dt>
       <dd>{formatearFechaArgentina(solicitud.fechaCreacion)}</dd>
+      <dt>Fecha de aceptación</dt>
+      <dd>{formatearFechaArgentina(solicitud.fechaAceptacion)}</dd>
+      <dt>Fecha de finalización</dt>
+      <dd>{formatearFechaArgentina(solicitud.fechaFinalizacion)}</dd>
     </>
   )
 }
