@@ -5,6 +5,7 @@ import { FormularioPerfilPrestador } from '../components/prestador/FormularioPer
 import { IconoPrestador } from '../components/prestador/IconoPrestador'
 import { AuthContext } from '../context/authContextInstance'
 import EdicionNombreUsuario from '../components/perfil/EdicionNombreUsuario'
+import CambioContrasena from '../components/perfil/CambioContrasena'
 
 export default function PerfilPrestador() {
   const auth = useContext(AuthContext)
@@ -37,6 +38,7 @@ export default function PerfilPrestador() {
     {!perfil && !error && <p role="status">Cargando perfil...</p>}
     {perfilVisible && (editando ? <FormularioPerfilPrestador perfil={perfilVisible} enSitio onGuardar={guardar} onCancelar={() => setEditando(false)} /> : <VistaPerfilPrestador perfil={perfilVisible} onEditar={editandoNombre ? undefined : () => { setEditando(true); setMensaje('') }} />)}
     {perfilVisible && <EdicionNombreUsuario deshabilitado={editando} onCambiarEdicion={valor => setSesionEditandoNombre(valor ? identidadCuenta : null)} />}
+    <CambioContrasena />
     <section className="prestador-tarjeta prestador-calificaciones"><h2><IconoPrestador tipo="estrella" />Calificaciones recibidas</h2>
       {errorComentarios && <p role="alert">{errorComentarios}</p>}
       {calificaciones.length === 0 && !errorComentarios && <p>Todavía no hay comentarios</p>}

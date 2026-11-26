@@ -28,6 +28,7 @@ Los IDs de usuario, perfil de prestador, oficio y solicitud son strings distinto
 | Login | POST `/api/auth/login` | `{email,password}` → `{token,usuario}`. 400/401/403. |
 | Sesión | GET `/api/auth/me` | Bearer → usuario con DNI del dueño; 401/404 invalidan sesión. |
 | Nombre de cuenta | PATCH `/api/auth/me` | CLIENTE/PRESTADOR, Bearer y JSON `{nombre}`; trim, obligatorio, máximo 100. Devuelve el perfil plano. PR #54 pendiente de despliegue; ver [validación y pendientes](edicion-nombre-usuario.md). |
+| Contraseña | PATCH `/api/auth/me/password` | CLIENTE/PRESTADOR; JSON `{passwordActual,passwordNueva}` → `{mensaje:"Contraseña actualizada"}`. Sin revocación de otros JWT. Backend PR #54 pendiente de despliegue; ver [corrección #8](cambio-contrasena-usuario.md). |
 | Catálogo | GET `/api/oficios` | Array de oficios activos `{id,nombre,categoria,activo}`, público. |
 | Directorio | GET `/api/prestadores` | `page` desde 1 y `limit` 1–50; respuesta `registros,totalRegistros,pagina,limite,totalPaginas`. Array antiguo sin totales globales. `zona`/`presupuesto` remotos preparados para #57 bajo [activación explícita por origen](filtros-remotos-prestadores.md); por defecto siguen locales. Los demás filtros se conservan. |
 | Ficha | GET `/api/prestadores/:id` | Datos públicos, contactos, reputación, comentarios sin moderados. |

@@ -8,6 +8,7 @@ import {
   cerrarSesion,
   obtenerSesion,
   actualizarNombreCuenta,
+  cambiarContrasenaCuenta,
 } from '../services/authService'
 
 export function AuthProvider({ children }) {
@@ -127,6 +128,19 @@ export function AuthProvider({ children }) {
     return confirmado
   }, [usuario])
 
+  const cambiarContrasena = useCallback(async (datos) => {
+    const actual = version.current
+    const token = obtenerToken()
+    if (!token || !usuario?.id || ![ROLES.CLIENTE, ROLES.PRESTADOR].includes(normalizarRol(usuario.rol))) {
+      throw new Error('Debés iniciar sesión para cambiar tu contraseña.')
+    }
+    const confirmacion = await cambiarContrasenaCuenta(datos, { token })
+    if (actual !== version.current || obtenerToken() !== token) {
+      throw new Error('La sesión cambió durante la operación. No se confirma el cambio en esta sesión.')
+    }
+    return confirmacion
+  }, [usuario])
+
   async function login(email, contrasena) {
     const sesion = await iniciarSesion(email, contrasena)
 
@@ -159,6 +173,7 @@ export function AuthProvider({ children }) {
         logout,
         revalidarSesion,
         actualizarNombre,
+        cambiarContrasena,
         claveSesion,
         sesionExpirada,
         autenticado: Boolean(usuario),

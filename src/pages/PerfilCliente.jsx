@@ -3,6 +3,7 @@ import { useAuth } from '../context/useAuth'
 import { IconoPrestador } from '../components/prestador/IconoPrestador'
 import { obtenerIniciales } from '../utils/perfilUsuario'
 import EdicionNombreUsuario from '../components/perfil/EdicionNombreUsuario'
+import CambioContrasena from '../components/perfil/CambioContrasena'
 
 export default function PerfilCliente() {
   const { usuario } = useAuth()
@@ -25,5 +26,6 @@ export default function PerfilCliente() {
       <p role="note">Podés editar tu nombre; el DNI no se puede modificar. Email y rol también se mantienen sin cambios.</p>
     </section>
     <EdicionNombreUsuario />
+    <CambioContrasena />
   </main>
 }
