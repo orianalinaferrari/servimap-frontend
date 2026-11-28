@@ -1,5 +1,9 @@
 # Paginación de prestadores — contrato e integración frontend
 
+28/11/2026: integración en backend develop confirmada por el equipo. Pendiente
+verificar la release desplegada y la integración real; no se vuelve a pedir la
+implementación. Ver [checklist coordinada](cierre-frontend-2026-11-28.md).
+
 Corrección #2, 25/11/2026. Base: `origin/main` en `306bb4f`.
 El contrato siguiente fue confirmado por el equipo backend. Las pruebas locales
 usan HTTP simulado: no certifican su despliegue ni persistencia real.

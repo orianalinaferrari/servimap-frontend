@@ -1,5 +1,11 @@
 # Cierre local de frontend — 26/11/2026
 
+**Informe histórico:** las definiciones de #4/#5/#9 y las migraciones que estaban
+pendientes se confirmaron el 28/11. Números públicos y fotos binarias ya están
+implementados en esta rama; ver [actualización vigente](cierre-frontend-2026-11-28.md).
+No reutilizar el mensaje de backend del final como una lista de preguntas pendientes
+actuales. La integración real y la coordinación de despliegue siguen por verificar.
+
 Entrega objetivo: 30/11/2026. Esta integración local no certifica el despliegue ni
 la integración autenticada real. No se publican cambios, PR ni producción.
 

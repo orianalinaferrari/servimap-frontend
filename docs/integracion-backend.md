@@ -1,5 +1,9 @@
 # Integración de ServiMap con el backend
 
+Estado vigente 28/11: [números, fotos y checklist](cierre-frontend-2026-11-28.md).
+Las nueve mejoras y migraciones están integradas/aplicadas según confirmación del
+equipo; falta verificar la release desplegada, sin repetir definiciones ya resueltas.
+
 Actualización 26/11: ver [cierre local y dependencias definitivas](cierre-frontend-2026-11-26.md).
 Las referencias de auditoría de esta sección son históricas; no prueban la release desplegada.
 
@@ -30,6 +34,8 @@ Los IDs de usuario, perfil de prestador, oficio y solicitud son strings distinto
 | Registro | POST `/api/auth/register` | `{nombre,dni,email,password,rol}` → usuario, 201. DNI normalizado sin puntos/espacios, 7–8 dígitos; password ≥8; rol CLIENTE/PRESTADOR. 409 para DNI/email duplicados. |
 | Login | POST `/api/auth/login` | `{email,password}` → `{token,usuario}`. 400/401/403. |
 | Sesión | GET `/api/auth/me` | Bearer → usuario con DNI del dueño; 401/404 invalidan sesión. |
+| Números públicos | Registro/login/GET de cuenta y solicitudes | `numero` entero autogenerado de solo lectura; solicitudes incluyen `cliente.numero`. UUID `id` se conserva para operar, no como rótulo visible. Ausente/incorrecto → No disponible. |
+| Foto de cuenta | PUT/DELETE `/api/auth/me/foto` | Ambos roles, Bearer; PUT binario con MIME real, no FormData, JPG/PNG/WebP ≤2 MiB. Responde `{fotoPerfil:URL}` o `{fotoPerfil:null}` al eliminar; 404 no es éxito. GET/PATCH de cuenta incluyen fotoPerfil, con prioridad sobre respaldo anterior del perfil profesional. |
 | Nombre de cuenta | PATCH `/api/auth/me` | CLIENTE/PRESTADOR, Bearer y JSON `{nombre}`; trim, obligatorio, máximo 100. Devuelve el perfil plano. PR #54 pendiente de despliegue; ver [validación y pendientes](edicion-nombre-usuario.md). |
 | Contraseña | PATCH `/api/auth/me/password` | CLIENTE/PRESTADOR; JSON `{passwordActual,passwordNueva}` → `{mensaje:"Contraseña actualizada"}`. Sin revocación de otros JWT. Backend PR #54 pendiente de despliegue; ver [corrección #8](cambio-contrasena-usuario.md). |
 | Catálogo | GET `/api/oficios` | Array de oficios activos `{id,nombre,categoria,activo}`, público. |

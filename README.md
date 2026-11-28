@@ -1,5 +1,11 @@
 # ServiMap
 
+**Actualización 28/11/2026:** números públicos de cuenta/solicitud/cliente y fotos
+binarias para CLIENTE/PRESTADOR completados en integración local. Ver
+[manual de cuenta y solicitudes](docs/manual-cuenta-y-solicitudes.md) y
+[validación/checklist actual](docs/cierre-frontend-2026-11-28.md). Backend develop y
+migraciones confirmados por el equipo; producción y despliegue conjunto por Valen pendientes.
+
 **Cierre local 26/11/2026:** integración de paginación, filtros remotos apagados,
 nombre y contraseña, fechas, mapa y regresiones. Estado vigente, contratos,
 dependencias de backend/profesora y plan de despliegue/rollback en
@@ -234,7 +240,7 @@ Cancelar requiere confirmación. Calificar usa radios nativos con estrellas SVG,
 
 ### Prestador
 
-El panel cuenta solicitudes recibidas, pendientes, aceptadas y finalizadas; muestra actividad reciente y permite actualizar. El perfil reúne identidad, contactos, zona, oficios, precios, disponibilidad y reseñas. El avatar es tipográfico; la foto se configura por URL, sin carga de archivos.
+El panel cuenta solicitudes recibidas, pendientes, aceptadas y finalizadas; muestra actividad reciente y permite actualizar. El perfil reúne identidad, número de cuenta, contactos, zona, oficios, precios, disponibilidad y reseñas. Ambos roles pueden subir, reemplazar y eliminar una foto JPG/PNG/WebP de hasta 2 MB desde Mi perfil. Se conservan referencias URL anteriores; sin imagen válida se usan iniciales/ícono.
 
 La edición mantiene coordenadas privadas y valida teléfonos, rangos geográficos y precios. Los campos numéricos vacíos conservan el valor anterior. La descripción/contactos inicialmente ausentes se omiten si siguen vacíos; no se permite borrar con una cadena vacía un contacto guardado que el contrato rechaza.
 
@@ -281,6 +287,8 @@ Las rutas se concatenan al origen. «Propio» significa que el backend verifica 
 | POST `/api/auth/register` | Público | `{nombre,dni,email,password,rol}`; usuario, 201. |
 | POST `/api/auth/login` | Público | `{email,password}`; `{token,usuario}`. |
 | GET `/api/auth/me` | Autenticado | Usuario vigente; no es búsqueda pública de personas. |
+| PUT `/api/auth/me/foto` | CLIENTE/PRESTADOR | Archivo binario JPG/PNG/WebP ≤2 MiB; Content-Type real y Bearer, sin FormData. Confirma `{fotoPerfil:URL}`. |
+| DELETE `/api/auth/me/foto` | CLIENTE/PRESTADOR | Sin body; confirma `{fotoPerfil:null}`. 404 si no había foto. |
 | PATCH `/api/auth/me` | CLIENTE/PRESTADOR | Solo `{nombre}`; perfil plano confirmado. Backend PR #54 pendiente de despliegue. |
 | PATCH `/api/auth/me/password` | CLIENTE/PRESTADOR | Solo `{passwordActual,passwordNueva}`; confirma `{mensaje:"Contraseña actualizada"}`. Backend PR #54 pendiente de despliegue. |
 | GET `/api/oficios` | Público | Array activo: `id`, `nombre`, `categoria`, `activo`. |
@@ -657,14 +665,14 @@ La revisión por patrones no detectó claves privadas, credenciales de base ni t
 | Estado | Alcance |
 | --- | --- |
 | Implementado | Módulos públicos/por rol descritos, servicios API y estados reales. |
-| Verificado localmente | 484 tests, lint/build, smoke SPA, 84 controles Chrome simulados y contratos backend; cobertura global 63,04%. |
-| Verificado contra API publicada | Lecturas públicas, rechazos protegidos y CORS/preflight; sin escrituras reales. |
-| Pendiente | E2E autenticado real, base autorizada, preview/CORS, cobertura global >=90% (78,46% local; los scripts QA manuales concentran 640 de 883 elementos sin cubrir), duplicación 0% y aceptación de accesibilidad. |
+| Verificado localmente, 28/11 | 1123 tests en 88 archivos, lint/build y siete recorridos QA generales aprobados; fotos/números con 15 verificaciones por rol a cuatro anchos. API simulada; cobertura fusionada 96,37% líneas y 91,14% ramas. |
+| Verificado contra API publicada, histórico | Lecturas públicas, rechazos protegidos y CORS/preflight; sin escrituras reales. No certifica los contratos nuevos. |
+| Pendiente | E2E autenticado real con release backend actualizada, publicación autorizada, preview/CORS, Node 24 y CI/Sonar de estos commits, duplicación y aceptación de accesibilidad. |
 | Parcial | Búsqueda geográfica, filtros sobre conjuntos limitados y detalle de calificación tras recarga. |
-| Fuera del alcance implementado | Edición de otros datos de cuenta aparte del nombre, propuestas/presupuestos, pagos, chat, agenda/fecha preferida, carga de fotos, refresh token y finalización confirmada por cliente. |
+| Fuera del alcance implementado | Edición de email/DNI/rol/número de cuenta, propuestas/presupuestos, pagos, chat, agenda/fecha preferida, refresh token y finalización confirmada por cliente. |
 
-- **CRÍTICOS:** ninguno confirmado en el frontend revisado; no se requirieron correcciones funcionales.
-- **IMPORTANTES:** cobertura global y ratings Sonar pendientes de confirmar tras las correcciones; validación autenticada/deploy pendientes; alcance geográfico parcial. Corregido: el login ya no vuelve a la landing; cada rol entra a su panel (`/cliente`, `/prestador`, `/admin`) o a la ruta protegida de origen solo si pertenece a ese rol.
+- **CRÍTICOS:** ninguno confirmado pendiente en las validaciones locales; no equivale a certificar producción.
+- **IMPORTANTES:** CI/Sonar, validación autenticada y despliegue coordinado pendientes; alcance geográfico parcial. Cada rol entra a su panel (`/cliente`, `/prestador`, `/admin`) o a la ruta protegida de origen solo si pertenece a ese rol.
 - **MENORES:** documentos históricos, nombres administrativos de respaldo, estrellas de texto públicas y detalles de accesibilidad. CI ahora usa un worker.
 - **LIMITACIONES CONOCIDAS:** las de la sección siguiente.
 
@@ -678,7 +686,7 @@ Los hallazgos actuales se resumen en esta sección y las limitaciones en la sigu
 4. **Mapa real sin marcadores al consultar:** varios profesionales representativos se probaron con fixtures, sin crearlos en producción.
 5. **Calificación tras recarga:** GET devuelve `calificada`, sin detalle completo de puntaje/comentario. Se impide duplicar; el detalle recién creado vive en la vista y puede perderse al recargar. No hay UI de edición de comentario.
 6. **Filtros con alcance parcial por defecto:** zona/precio siguen locales hasta verificar y activar el contrato #57. No se detecta soporte por el sobre paginado. El mapa permanece independiente y geolocalizar/recentrar no filtra por cercanía.
-7. **Perfil:** algunos campos guardados no se borran enviando vacío. Sin carga de archivos ni edición de email de cuenta. La edición del nombre requiere backend PR #54 desplegado.
+7. **Perfil:** algunos campos profesionales guardados no se borran enviando vacío. Email/DNI/rol/número no son editables. Nombre, contraseña y fotos necesitan verificar la release backend desplegada; no se asume que producción exponga los contratos nuevos.
 8. **Dispositivos/accesibilidad:** Chrome a cuatro anchos no certifica todos los navegadores, lectores de pantalla o contenidos.
 9. **Herramientas:** persiste el aviso de tamaño MapLibre; las alertas npm conocidas se corrigieron y el audit local final devuelve cero. Sigue pendiente confirmar las métricas Sonar de la nueva rama.
 

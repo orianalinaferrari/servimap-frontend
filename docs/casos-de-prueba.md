@@ -1,5 +1,15 @@
 # Casos de prueba – Frontend ServiMap (F-26)
 
+## Actualización 28/11/2026 — números y fotos
+
+`NumerosFotosCuenta.test.jsx`: 66 casos nuevos; registro/login/GET, números
+inmutables y UUID para operar; ambos roles, archivos binarios/MIME/firmas, tamaño
+exacto y exceso, respuestas inválidas y HTTP 400/401/403/404/413, recarga simulada,
+sesiones y respuestas tardías, duplicados, nombre concurrente y almacenamiento.
+QA `qa-numeros-fotos.mjs`: 15 verificaciones por rol y cuatro anchos, con recarga
+del navegador contra API simulada. Suite/QA generales y cobertura finales están en
+[cierre del 28/11](cierre-frontend-2026-11-28.md). No acredita backend real.
+
 ## Regresión de cierre local — 26/11/2026
 
 | Caso | Evidencia automatizada | Resultado local |
