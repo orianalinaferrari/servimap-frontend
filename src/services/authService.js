@@ -12,8 +12,8 @@ export async function iniciarSesion(email, contrasena) {
   return sesion.usuario
 }
 
-export async function registrarUsuario(datos) {
-  return apiRequest('/api/auth/register', { method: 'POST', autenticar: false, json: datos })
+export async function registrarUsuario({ nombre, dni, email, password, rol }) {
+  return apiRequest('/api/auth/register', { method: 'POST', autenticar: false, json: { nombre, dni, email, password, rol } })
 }
 
 export async function cerrarSesion() { eliminarToken() }

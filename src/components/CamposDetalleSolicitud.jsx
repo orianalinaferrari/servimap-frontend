@@ -1,9 +1,14 @@
 import { formatearFechaArgentina } from '../utils/fechas'
+import { formatearNumeroPublico } from '../utils/numeroPublico'
 
 // Campos comunes del detalle; las fechas usan el mismo formato en ambos roles.
 function CamposDetalleSolicitud({ solicitud, formatear }) {
   return (
     <>
+      <dt>Número de solicitud</dt>
+      <dd>{formatearNumeroPublico(solicitud.numero)}</dd>
+      <dt>Número de cliente</dt>
+      <dd>{formatearNumeroPublico(solicitud.cliente?.numero)}</dd>
       <dt>Servicio</dt>
       <dd>{formatear(solicitud.servicio)}</dd>
 

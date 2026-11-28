@@ -7,6 +7,8 @@ import { AuthContext } from '../context/authContextInstance'
 import EdicionNombreUsuario from '../components/perfil/EdicionNombreUsuario'
 import CambioContrasena from '../components/perfil/CambioContrasena'
 import { useRevisionAlVolver } from '../hooks/useRevisionAlVolver'
+import NumeroPublico from '../components/NumeroPublico'
+import FotoCuenta from '../components/perfil/FotoCuenta'
 
 export default function PerfilPrestador() {
   const auth = useContext(AuthContext)
@@ -21,7 +23,8 @@ export default function PerfilPrestador() {
   const [mensaje, setMensaje] = useState('')
   const { revision, revalidar } = useRevisionAlVolver()
   // Un GET profesional iniciado antes del PATCH no debe restituir el nombre anterior.
-  const perfilVisible = perfil && auth?.usuario?.nombre ? { ...perfil, nombre: auth.usuario.nombre } : perfil
+  const perfilVisible = perfil && auth?.usuario?.nombre ? { ...perfil, nombre: auth.usuario.nombre,
+    ...(Object.hasOwn(auth.usuario, 'fotoPerfil') ? { fotoPerfil: auth.usuario.fotoPerfil } : {}) } : perfil
   useEffect(() => {
     let activo = true
     obtenerMiPerfil().then((dato) => { if (activo) { setPerfil(dato); setError('') } }).catch((fallo) => { if (activo) setError(fallo.message) })
@@ -37,9 +40,11 @@ export default function PerfilPrestador() {
     {mensaje && <p role="status">{mensaje}</p>}
     {error && <div role="alert"><p>{error}</p><button onClick={revalidar}>Reintentar perfil</button></div>}
     {!perfil && !error && <p role="status">Cargando perfil...</p>}
-    {perfilVisible && (editando ? <FormularioPerfilPrestador perfil={perfilVisible} enSitio onGuardar={guardar} onCancelar={() => setEditando(false)} /> : <VistaPerfilPrestador perfil={perfilVisible} onEditar={editandoNombre ? undefined : () => { setEditando(true); setMensaje('') }} />)}
+    <NumeroPublico numero={auth?.usuario?.numero} etiqueta="Número de cuenta" />
+    {perfilVisible && (editando ? <FormularioPerfilPrestador perfil={perfilVisible} enSitio onGuardar={guardar} onCancelar={() => setEditando(false)} /> : <VistaPerfilPrestador perfil={perfilVisible} onEditar={editandoNombre || auth?.cambiandoFoto ? undefined : () => { setEditando(true); setMensaje('') }} />)}
     {perfilVisible && <EdicionNombreUsuario deshabilitado={editando} onCambiarEdicion={valor => setSesionEditandoNombre(valor ? identidadCuenta : null)} />}
     <CambioContrasena />
+    <FotoCuenta deshabilitado={editando} />
     <section className="prestador-tarjeta prestador-calificaciones"><h2><IconoPrestador tipo="estrella" />Calificaciones recibidas</h2>
       {errorComentarios && <p role="alert">{errorComentarios}</p>}
       {calificaciones.length === 0 && !errorComentarios && <p>Todavía no hay comentarios</p>}

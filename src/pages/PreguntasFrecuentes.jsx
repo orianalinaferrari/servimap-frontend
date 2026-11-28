@@ -20,6 +20,7 @@ const grupos = [
           <p>Revisá que estés usando el email con el que te registraste y tu contraseña. Usá el botón para mostrar la contraseña si necesitás comprobar lo que escribiste. Si aparece un error de conexión, revisá tu conexión e intentá nuevamente más tarde.</p>
           <p>Si la sesión venció, volvé a iniciar sesión. Si el mensaje indica que la cuenta está desactivada, volver a ingresar los mismos datos no resuelve ese estado.</p>
           <p>ServiMap todavía no ofrece recuperación de contraseña ni reactivación de cuenta desde esta pantalla de ayuda.</p>
+          <p>Si ya iniciaste sesión, en Mi perfil podés consultar tu número de cuenta, editar tu nombre, cambiar tu contraseña y gestionar tu foto. El número lo asigna el servidor y no se puede editar. Para la foto elegí JPG, PNG o WebP de hasta 2 MB y esperá la confirmación para subir, reemplazar o eliminar.</p>
           <Link to="/login">Ir a iniciar sesión</Link>
         </>,
       },
@@ -86,7 +87,7 @@ const grupos = [
         id: 'perfil', titulo: '¿Cómo modifico mi perfil de prestador?',
         respuesta: <>
           <p>Entrá a Mi perfil desde tu panel o tu avatar, elegí Editar perfil, revisá los datos y presioná Guardar cambios. Podés actualizar tu descripción profesional, zona, contactos, foto, precios, ubicación y disponibilidad.</p>
-          <p>La foto se carga pegando la URL pública de una imagen. El nombre y el email de la cuenta se muestran como información y no se editan en ese formulario. Esperá la confirmación de guardado antes de salir.</p>
+          <p>La sección Foto de perfil permite subir, reemplazar y eliminar archivos JPG, PNG o WebP de hasta 2 MB, tanto para clientes como prestadores. Se conservan las fotos por URL anteriores. El nombre se cambia con Editar nombre; el email y el número de cuenta no son editables. Esperá la confirmación de cada operación antes de salir.</p>
           <Link to="/prestador/perfil">Ir a mi perfil de prestador</Link>
         </>,
       },

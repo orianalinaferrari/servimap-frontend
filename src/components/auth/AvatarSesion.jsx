@@ -9,7 +9,7 @@ function AvatarSesion({ usuario }) {
   const iniciales = obtenerIniciales(usuario?.nombre)
   const perfil = obtenerPerfilPorRol(usuario?.rol)
   const respaldo = iniciales || <IconoPrestador tipo="usuario" />
-  const contenido = normalizarRol(usuario?.rol) === ROLES.PRESTADOR
+  const contenido = [ROLES.CLIENTE, ROLES.PRESTADOR].includes(normalizarRol(usuario?.rol))
     ? <FotoPrestador key={`${usuario?.id}:${usuario?.fotoPerfil}`} prestador={usuario} respaldo={respaldo} />
     : respaldo
 

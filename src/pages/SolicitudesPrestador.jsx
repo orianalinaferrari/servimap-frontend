@@ -1,5 +1,6 @@
 import EstadoSolicitud from '../components/EstadoSolicitud'
 import CamposDetalleSolicitud from '../components/CamposDetalleSolicitud'
+import NumeroPublico from '../components/NumeroPublico'
 import { IconoPrestador } from '../components/prestador/IconoPrestador'
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -288,6 +289,7 @@ function SolicitudesPrestador() {
                     {obtenerNombreCliente(solicitud)}
                   </p>
                   {!mostrandoDetalle && <p>{mostrarValor(solicitud.descripcion)}</p>}
+                  {!mostrandoDetalle && <><NumeroPublico numero={solicitud.numero} /><NumeroPublico numero={solicitud.cliente?.numero} etiqueta="Número de cliente" /></>}
 
 
                   <div className="solicitudes-prestador-acciones">

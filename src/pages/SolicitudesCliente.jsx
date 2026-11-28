@@ -1,5 +1,6 @@
 import EstadoSolicitud from '../components/EstadoSolicitud'
 import CamposDetalleSolicitud from '../components/CamposDetalleSolicitud'
+import NumeroPublico from '../components/NumeroPublico'
 import { IconoPrestador as IconoCliente } from '../components/prestador/IconoPrestador'
 import { EstrellasCalificacion } from '../components/cliente/EstrellasCalificacion'
 import CalificarPrestador from '../components/CalificarPrestador'
@@ -263,6 +264,7 @@ function SolicitudesCliente() {
                     {obtenerNombrePrestador(solicitud)}
                   </p>
                   {!mostrandoDetalle && <p>{mostrarValor(solicitud.descripcion)}</p>}
+                  {!mostrandoDetalle && <><NumeroPublico numero={solicitud.numero} /><NumeroPublico numero={solicitud.cliente?.numero} etiqueta="Número de cliente" /></>}
 
 
                   <div className="solicitudes-cliente-acciones">

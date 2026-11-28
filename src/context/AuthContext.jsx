@@ -3,6 +3,7 @@ import { AuthContext } from './authContextInstance'
 import { EVENTO_SESION_EXPIRADA, expiracionToken, obtenerToken } from '../services/sesionToken'
 import { EVENTO_PERFIL_PRESTADOR_ACTUALIZADO, obtenerMiPerfil } from '../services/prestadoresService'
 import { normalizarRol, ROLES } from '../utils/roles'
+import { subirFotoCuenta, eliminarFotoCuenta } from '../services/fotoCuentaService'
 import {
   iniciarSesion,
   cerrarSesion,
@@ -17,6 +18,8 @@ export function AuthProvider({ children }) {
   const [sesionExpirada, setSesionExpirada] = useState(false)
   const version = useRef(0)
   const versionSesion = useRef(0)
+  const operacionFoto = useRef(null)
+  const [cambiandoFoto, setCambiandoFoto] = useState(false)
   const [claveSesion, setClaveSesion] = useState(0)
   const [fotoSesion, setFotoSesion] = useState(null)
   const esPrestador = normalizarRol(usuario?.rol) === ROLES.PRESTADOR
@@ -31,11 +34,17 @@ export function AuthProvider({ children }) {
     const sesionActual = version.current
     const vigente = () => activo && version.current === sesionActual && obtenerToken() === token
     const sincronizar = (perfil) => {
-      if (vigente()) setFotoSesion({ usuarioId, fotoPerfil: perfil?.fotoPerfil ?? '' })
+      if (vigente()) {
+        setFotoSesion({ usuarioId, fotoPerfil: perfil?.fotoPerfil ?? '' })
+        if (Object.hasOwn(usuario, 'fotoPerfil')) {
+          version.current += 1
+          setUsuario(anterior => anterior?.id === usuarioId ? { ...anterior, fotoPerfil: perfil?.fotoPerfil ?? null } : anterior)
+        }
+      }
     }
     const alGuardar = ({ detail }) => { actualizado = true; sincronizar(detail) }
     window.addEventListener(EVENTO_PERFIL_PRESTADOR_ACTUALIZADO, alGuardar)
-    obtenerMiPerfil().then((perfil) => { if (!actualizado) sincronizar(perfil) }).catch(() => {
+    if (!Object.hasOwn(usuario, 'fotoPerfil')) obtenerMiPerfil().then((perfil) => { if (!actualizado) sincronizar(perfil) }).catch(() => {
       // Una foto no disponible no invalida la sesión ni bloquea las rutas.
     })
     return () => { activo = false; window.removeEventListener(EVENTO_PERFIL_PRESTADOR_ACTUALIZADO, alGuardar) }
@@ -48,6 +57,7 @@ export function AuthProvider({ children }) {
       versionSesion.current += 1
       setUsuario(null)
       setFotoSesion(null)
+      setCambiandoFoto(false)
       setSesionExpirada(true)
       setCargando(false)
     }
@@ -110,17 +120,18 @@ export function AuthProvider({ children }) {
   }, [])
 
   const actualizarNombre = useCallback(async (datos) => {
-    const actual = version.current
+    const actual = versionSesion.current
     const token = obtenerToken()
     if (!token || !usuario?.id || ![ROLES.CLIENTE, ROLES.PRESTADOR].includes(normalizarRol(usuario.rol))) {
       throw new Error('Debés iniciar sesión para editar tu nombre.')
     }
     const confirmado = await actualizarNombreCuenta(datos, { token })
-    if (actual !== version.current || obtenerToken() !== token) {
+    if (actual !== versionSesion.current || obtenerToken() !== token) {
       throw new Error('La sesión cambió durante el guardado. Volvé a consultar tu perfil.')
     }
     if (confirmado.id !== usuario.id || normalizarRol(confirmado.rol) !== normalizarRol(usuario.rol) ||
-        ['email', 'dni', 'fechaRegistro'].some(campo => usuario[campo] !== undefined && confirmado[campo] !== usuario[campo])) {
+        ['email', 'dni', 'fechaRegistro'].some(campo => usuario[campo] !== undefined && confirmado[campo] !== usuario[campo]) ||
+        (Number.isSafeInteger(usuario.numero) && confirmado.numero !== usuario.numero)) {
       throw new Error('El servidor no confirmó los datos de tu cuenta. Volvé a consultar tu perfil.')
     }
     // Invalida GET de sesión anteriores para que no restituyan el nombre viejo.
@@ -128,6 +139,26 @@ export function AuthProvider({ children }) {
     setUsuario(anterior => version.current === confirmacion && anterior?.id === usuario.id
       ? { ...anterior, nombre: confirmado.nombre } : anterior)
     return confirmado
+  }, [usuario])
+
+  const modificarFoto = useCallback(async (archivo, eliminar = false) => {
+    const sesion = versionSesion.current
+    const token = obtenerToken()
+    if (!token || !usuario?.id || ![ROLES.CLIENTE, ROLES.PRESTADOR].includes(normalizarRol(usuario.rol))) throw new Error('Debés iniciar sesión para cambiar tu foto.')
+    if (operacionFoto.current?.sesion === sesion && operacionFoto.current?.token === token) throw new Error('Esperá a que termine el cambio de foto anterior.')
+    const operacion = { sesion, token }
+    operacionFoto.current = operacion
+    setCambiandoFoto(true)
+    try {
+      const confirmado = eliminar ? await eliminarFotoCuenta({ token }) : await subirFotoCuenta(archivo, { token })
+      if (sesion !== versionSesion.current || obtenerToken() !== token) throw new Error('La sesión cambió durante la operación. Volvé a consultar tu perfil.')
+      version.current += 1 // Descarta GET de sesión iniciados antes de la foto confirmada.
+      setUsuario(anterior => versionSesion.current === sesion && anterior?.id === usuario.id ? { ...anterior, fotoPerfil: confirmado.fotoPerfil } : anterior)
+      setFotoSesion(null)
+      return confirmado
+    } finally {
+      if (operacionFoto.current === operacion) { operacionFoto.current = null; setCambiandoFoto(false) }
+    }
   }, [usuario])
 
   const cambiarContrasena = useCallback(async (datos) => {
@@ -150,6 +181,7 @@ export function AuthProvider({ children }) {
     setClaveSesion(clave => clave + 1)
     versionSesion.current += 1
     setFotoSesion(null)
+    setCambiandoFoto(false)
     setUsuario(sesion)
     setSesionExpirada(false)
     setCargando(false)
@@ -163,6 +195,7 @@ export function AuthProvider({ children }) {
     setClaveSesion(clave => clave + 1)
     versionSesion.current += 1
     setFotoSesion(null)
+    setCambiandoFoto(false)
     setUsuario(null)
     setSesionExpirada(false)
     setCargando(false)
@@ -171,13 +204,16 @@ export function AuthProvider({ children }) {
   return (
     <AuthContext.Provider
       value={{
-        usuario: usuario && esPrestador ? { ...usuario, fotoPerfil: fotoSesion?.usuarioId === usuario.id ? fotoSesion.fotoPerfil : '' } : usuario,
+        usuario: usuario && esPrestador && !Object.hasOwn(usuario, 'fotoPerfil') ? { ...usuario, fotoPerfil: fotoSesion?.usuarioId === usuario.id ? fotoSesion.fotoPerfil : '' } : usuario,
         cargando,
         login,
         logout,
         revalidarSesion,
         actualizarNombre,
         cambiarContrasena,
+        subirFoto: archivo => modificarFoto(archivo),
+        eliminarFoto: () => modificarFoto(null, true),
+        cambiandoFoto,
         claveSesion,
         sesionExpirada,
         autenticado: Boolean(usuario),
