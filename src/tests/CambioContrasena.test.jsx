@@ -140,7 +140,7 @@ describe.each(['CLIENTE', 'PRESTADOR'])('Cambio desde cuenta %s', rol => {
     const handler = http.getMockImplementation()
     http.mockImplementation((url, opciones) => opciones.method === 'PATCH' ? respuesta({ error: 'Expirada' }, 401) : handler(url, opciones))
     montar(); await abrir(); completar()
-    const campos = [...document.querySelectorAll('input')]
+    const campos = [...document.querySelectorAll('input[type=password]')]
     enviar()
     expect(await screen.findByText('Sin sesión de prueba')).toBeVisible()
     expect(obtenerToken()).toBeNull()
@@ -154,7 +154,7 @@ describe.each(['CLIENTE', 'PRESTADOR'])('Cambio desde cuenta %s', rol => {
     montar(); await abrir(); completar(); enviar(); enviar()
     expect(patches()).toHaveLength(1)
     expect(screen.getByRole('button', { name: 'Guardando...' })).toBeDisabled()
-    expect(screen.getByRole('form')).toHaveAttribute('aria-busy', 'true')
+    expect(screen.getByRole('form', { name: 'Cambiar contraseña' })).toHaveAttribute('aria-busy', 'true')
     expect(screen.queryByText('Contraseña actualizada.')).toBeNull()
     await act(async () => resolver(respuesta(exito)))
     expect(screen.getByText('Contraseña actualizada.')).toBeVisible()
@@ -209,7 +209,7 @@ describe.each(['CLIENTE', 'PRESTADOR'])('Cambio desde cuenta %s', rol => {
     expect(campo.value).toBe('')
     expect(screen.queryByText('Contraseña actualizada.')).toBeNull()
     expect(screen.queryByRole('alert')).toBeNull()
-    expect(screen.queryByRole('form')).toBeNull()
+    expect(screen.queryByRole('form', { name: 'Cambiar contraseña' })).toBeNull()
   })
   it('descarta éxito después de expirar el token durante la petición', async () => {
     let resolver

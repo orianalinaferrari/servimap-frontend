@@ -144,13 +144,13 @@ describe('Foto de sesión del prestador, desde el perfil privado', () => {
     expect(avatar().querySelector('img')).toBeNull()
   })
 })
-describe('Cliente sin contrato de foto', () => {
-  it.each([undefined, foto])('mantiene iniciales incluso con campo no contratado %j y no consulta un perfil de prestador', async (fotoPerfil) => {
+describe('Cliente con foto de cuenta y compatibilidad anterior', () => {
+  it.each([undefined, foto])('muestra la foto %j o iniciales y no consulta un perfil de prestador', async (fotoPerfil) => {
     usuario = { id: 'c1', nombre: 'Carla López', rol: 'CLIENTE', fotoPerfil }
     mostrar(true)
     expect(await screen.findByRole('heading', { name: 'Carla López' })).toBeInTheDocument()
-    expect(avatar()).toHaveTextContent('CL')
-    expect(document.querySelector('img')).toBeNull()
+    if (fotoPerfil) expect(avatar().querySelector('img')).toHaveAttribute('src', fotoPerfil)
+    else { expect(avatar()).toHaveTextContent('CL'); expect(document.querySelector('img')).toBeNull() }
     expect(http.mock.calls).toHaveLength(1)
     expect(http.mock.calls[0][0]).toBe(BASE + '/api/auth/me')
   })

@@ -103,7 +103,7 @@ describe.each(['CLIENTE', 'PRESTADOR'])('Edición desde perfil %s', rol => {
     expect(screen.getByLabelText('Nombre y apellido')).toHaveValue('  Beatriz Gómez  ')
     expect(screen.queryByText('Nombre actualizado en el servidor.')).toBeNull()
     rechazar = false
-    fireEvent.submit(screen.getByRole('form'))
+    fireEvent.submit(screen.getByRole('form', { name: 'Editar datos de cuenta' }))
     expect(await screen.findByText('Nombre actualizado en el servidor.')).toBeVisible()
   })
   it('invalida sesión ante 401 sin anunciar un guardado', async () => {
@@ -126,7 +126,7 @@ describe.each(['CLIENTE', 'PRESTADOR'])('Edición desde perfil %s', rol => {
     http.mockImplementation((url, config) => config.method === 'PATCH'
       ? new Promise(resolve => { resolver = resolve }) : handler(url, config))
     await editar()
-    fireEvent.submit(screen.getByRole('form'))
+    fireEvent.submit(screen.getByRole('form', { name: 'Editar datos de cuenta' }))
     expect(screen.getByRole('button', { name: 'Cancelar' })).toBeDisabled()
     expect(screen.getByLabelText('Nombre y apellido')).toBeDisabled()
     expect(patches()).toHaveLength(1)
@@ -166,7 +166,7 @@ describe.each(['CLIENTE', 'PRESTADOR'])('Edición desde perfil %s', rol => {
     expect(auth.usuario.nombre).toBe(original.nombre)
     expect(obtenerToken()).toBe(token)
     expect(screen.queryByText('Nombre actualizado en el servidor.')).toBeNull()
-    expect(screen.queryByRole('form')).toBeNull()
+    expect(screen.queryByRole('form', { name: 'Editar datos de cuenta' })).toBeNull()
     if (rol === 'PRESTADOR') expect(screen.getByRole('button', { name: 'Editar perfil' })).toBeEnabled()
   })
 })

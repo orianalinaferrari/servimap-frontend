@@ -14,7 +14,7 @@ await ejecutarRecorridoDemo({ nombre: 'prestador', apiOrigin: 'http://127.0.0.1:
   check(await ev('document.querySelector("main h1").textContent==="Mi perfil" && !document.querySelector(".prestador-identidad button")'),'Editar fuera de la identidad; título conservado');
   await click('Editar perfil');await until('!!document.getElementById("precioMin")','Edicion');
   check(await ev('document.getElementById("telefono").closest("section").textContent.includes("Información de contacto") && document.getElementById("zonaCobertura").closest("section").textContent.includes("Información del servicio")'),'Edición en las tarjetas originales');
-  check(await ev('!!document.querySelector(".prestador-calificaciones") && !document.querySelector("main input[type=file]")'),'Calificaciones conservadas; subida sin contrato no publicada');
+  check(await ev('!!document.querySelector(".prestador-calificaciones") && !!document.querySelector("main input[type=file]")?.disabled && document.querySelector("main input[type=file]").accept.includes("image/webp")'),'Calificaciones conservadas; carga de foto contratada bloqueada durante edición profesional');
   await ev('document.getElementById("descripcionProfesional").focus()');
   await cdp('Input.dispatchKeyEvent',{type:'keyDown',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
   await cdp('Input.dispatchKeyEvent',{type:'keyUp',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
@@ -30,8 +30,8 @@ await ejecutarRecorridoDemo({ nombre: 'prestador', apiOrigin: 'http://127.0.0.1:
    await click('Guardar cambios');await until('document.querySelector("main").textContent.includes("Perfil actualizado en el servidor.")','Perfil guardado');check(true,'Perfil, precios y ubicacion guardados en memoria');
    await capture('perfil-guardado');
    await click('Editar perfil');await ev('document.querySelector("form input[type=checkbox]").click()');await click('Guardar cambios');
-   await until('!!document.querySelector("main dl") && !document.querySelector("main form")','Disponibilidad guardada');check(await ev('document.querySelector("main").textContent.includes("No disponible")'),'Disponibilidad modificada');
-   await click('Editar perfil');await ev('document.querySelector("form input[type=checkbox]").click()');await click('Guardar cambios');await until('!!document.querySelector("main dl") && !document.querySelector("main form")','Disponible');
+   await until('!!document.querySelector("main dl") && !document.getElementById("precioMin")','Disponibilidad guardada');check(await ev('document.querySelector(".prestador-disponibilidad")?.textContent.includes("No disponible")'),'Disponibilidad modificada');
+   await click('Editar perfil');await ev('document.querySelector("form input[type=checkbox]").click()');await click('Guardar cambios');await until('!!document.querySelector("main dl") && !document.getElementById("precioMin")','Disponible');
   }
   await click('Administrar mis oficios');await until('document.getElementById("nuevo-oficio")?.disabled===false','Oficios');
   await screens('oficios');

@@ -89,7 +89,7 @@ describe('Preguntas frecuentes', () => {
     ['finalizado-sin-realizar', /no tiene un sistema de reclamos o disputas/],
     ['responder', /Solo podés responder solicitudes dirigidas a vos/],
     ['finalizar', /Finalizar un trabajo no registra ni confirma un pago/],
-    ['perfil', /El nombre y el email de la cuenta/],
+    ['perfil', /La sección Foto de perfil permite subir/],
     ['oficios', /agregar o quitar en pantalla no guarda los cambios por sí solo/],
   ])('presenta la respuesta de %s solo al abrir su pregunta', (id, texto) => {
     abrir()
