@@ -47,7 +47,7 @@ async function ir(ruta) {
   await hasta(`!!document.querySelector('#root header')`, 'React montado')
 }
 async function click(nombre, idSolicitud) {
-  const selector = idSolicitud ? `[...document.querySelectorAll('article')].find(e=>e.textContent.includes(${texto(idSolicitud)}))` : 'document'
+  const selector = idSolicitud ? `[...document.querySelectorAll('article')].find(e=>e.textContent.includes(${texto(api.solicitudes.find(s => s.id === idSolicitud).descripcion)}))` : 'document'
   const expr = `(()=>{const raiz=${selector};const e=[...(raiz?.querySelectorAll('button,a')||[])].find(e=>(e.getAttribute('aria-label')||e.textContent).trim()===${texto(nombre)}&&!e.disabled);if(e){e.click();return true}return false})()`
   await hasta(expr, `click ${nombre}`)
 }
@@ -95,6 +95,7 @@ async function crearSolicitud(descripcion) {
   return api.solicitudes.at(-1).id
 }
 async function clickMarcadorMapa() {
+  await hasta(`!!document.querySelector('.mapa-marcador') && document.querySelector('.mapa-interactivo')?.getAttribute('aria-busy')==='false'`, 'marcador disponible para interacción')
   await evaluar(`document.querySelector('.mapa-marcador').scrollIntoView({block:'center'})`)
   const punto = await evaluar(`(()=>{const r=document.querySelector('.mapa-marcador').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`)
   await cdp('Input.dispatchMouseEvent', { type: 'mousePressed', button: 'left', clickCount: 1, ...punto })
@@ -225,7 +226,7 @@ try {
   fase = 'administración'
   await login(CUENTAS_QA.ADMINISTRADOR); await ir('/cliente'); await verTexto('Acceso denegado'); check(true, 'administrador no suplanta rol cliente')
   await ir('/admin'); await verTexto('Comentario QA simulado')
-  await click(`Ocultar comentario de Cliente ${api.calificaciones[0].clienteId}`); await llenar(`motivo-${api.calificaciones[0].id}`, 'Moderación QA'); await click('Confirmar'); await verTexto('Motivo: Moderación QA')
+  await click('Ocultar comentario de Cliente'); await llenar(`motivo-${api.calificaciones[0].id}`, 'Moderación QA'); await click('Confirmar'); await verTexto('Motivo: Moderación QA')
   check(api.calificaciones[0].moderada, 'administrador modera con motivo')
   await click('Administración de oficios'); await llenar('admin-oficio-nombre', 'Oficio QA'); await click('Crear oficio'); await verTexto('Oficio QA')
   await click('Editar Oficio QA'); await llenar('admin-oficio-nombre', 'Oficio QA editado'); await click('Guardar cambios'); await verTexto('Oficio QA editado')

@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { listarPrestadores } from '../services/prestadoresService'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { listarPrestadores, listarMarcadores } from '../services/prestadoresService'
+import { useRevisionAlVolver } from '../hooks/useRevisionAlVolver'
+import { prepararFiltrosRemotos } from '../services/filtrosRemotosPrestadores'
 import FichaPrestadorRemota from './FichaPrestadorRemota'
 import { MapaPrestadores } from './mapa/MapaPrestadores'
 import { DetallePrestador } from './DetallePrestador'
@@ -11,6 +13,8 @@ import {
   obtenerOpcionesFiltros,
 } from '../utils/filtrosPrestadores'
 import '../styles/FiltrosPrestadores.css'
+
+const SIN_REGISTROS = []
 
 function IconoDirectorio({ tipo }) {
   const trazos = {
@@ -24,46 +28,84 @@ function IconoDirectorio({ tipo }) {
   return <svg viewBox="0 0 24 24" fill={tipo === 'estrella' ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={trazos[tipo]} /></svg>
 }
 
-export function BuscadorPrestadores({ prestadores, calificaciones = [], catalogoOficios, marcadoresPublicos }) {
+export function BuscadorPrestadores({ prestadores, paginaInicial, calificaciones = [], catalogoOficios, marcadoresPublicos }) {
   const [termino, setTermino] = useState('')
   const [filtros, setFiltros] = useState({ ...FILTROS_INICIALES })
   const [ubicacionReferencia, setUbicacionReferencia] = useState(null)
   const [prestadorSeleccionadoId, setPrestadorSeleccionadoId] = useState(null)
   const [remotos, setRemotos] = useState(null)
   const [errorRemoto, setErrorRemoto] = useState('')
-  const [cargandoRemoto, setCargandoRemoto] = useState(false)
+  const [consultaCargando, setConsultaCargando] = useState(null)
+  const [pagina, setPagina] = useState(1)
+  const { revision, revalidar } = useRevisionAlVolver()
+  const [mapaRemoto, setMapaRemoto] = useState(null)
+  const [errorMapa, setErrorMapa] = useState('')
+  const [revisionMapa, setRevisionMapa] = useState(0)
+  const [consultaFallida, setConsultaFallida] = useState(null)
   const resultadosRef = useRef(null)
-  const consulta = JSON.stringify({ q: termino.trim(), oficioId: catalogoOficios?.find((oficio) => oficio.nombre === filtros.oficio)?.id, calificacionMin: filtros.calificacionMinima, disponible: filtros.soloDisponibles ? true : undefined })
+  const zonasId = useId()
+  const oficioMapa = catalogoOficios?.find(oficio => oficio.nombre === filtros.oficio)?.id
+  const consultaMapa = JSON.stringify({ oficioId: oficioMapa, revision, revisionMapa })
+  const mapaInicial = !oficioMapa && revision === 0 && revisionMapa === 0
   useEffect(() => {
-    if (!catalogoOficios) return
+    if (marcadoresPublicos === undefined || mapaInicial) return
     let vigente = true
-    const temporizador = setTimeout(async () => {
-      setCargandoRemoto(true); setErrorRemoto('')
-      try {
-        const lista = await listarPrestadores(JSON.parse(consulta))
-        if (vigente) setRemotos({ consulta, lista })
-      } catch (fallo) { if (vigente) setErrorRemoto(fallo.message) }
-      finally { if (vigente) setCargandoRemoto(false) }
+    const temporizador = setTimeout(() => {
+      setErrorMapa('')
+      listarMarcadores({ oficioId: oficioMapa }).then(registros => {
+        if (vigente) setMapaRemoto(anterior => {
+          const previos = anterior && anterior.oficioId === oficioMapa ? anterior.registros : !oficioMapa ? marcadoresPublicos : null
+          return { consulta: consultaMapa, oficioId: oficioMapa, registros: previos && JSON.stringify(previos) === JSON.stringify(registros) ? previos : registros }
+        })
+      }).catch(fallo => { if (vigente) { setErrorMapa({ consulta: consultaMapa, mensaje: fallo.message }); setMapaRemoto({ consulta: consultaMapa, oficioId: oficioMapa, registros: [] }) } })
     }, 300)
     return () => { vigente = false; clearTimeout(temporizador) }
-  }, [catalogoOficios, consulta])
-  const listaActual = remotos?.consulta === consulta ? remotos.lista : prestadores
+  }, [marcadoresPublicos, mapaInicial, oficioMapa, consultaMapa])
+  const filtrosRemotos = paginaInicial?.filtrosRemotos ?? remotos?.resultado.filtrosRemotos ?? false
+  const preparados = prepararFiltrosRemotos({ zona: filtros.zona, presupuesto: filtros.precioMaximo })
+  const errorFiltros = filtrosRemotos ? Object.values(preparados.errores)[0] : ''
+  const consulta = JSON.stringify({ page: pagina, q: termino.trim(), oficioId: catalogoOficios?.find((oficio) => oficio.nombre === filtros.oficio)?.id, calificacionMin: filtros.calificacionMinima, disponible: filtros.soloDisponibles ? true : undefined, ...(filtrosRemotos ? preparados.parametros : {}) })
+  const consultaInicial = pagina === 1 && !termino.trim() && !filtros.oficio && !filtros.calificacionMinima && !filtros.soloDisponibles && (!filtrosRemotos || Object.keys(preparados.parametros).length === 0)
+  const usarInicial = Boolean(paginaInicial && !remotos && revision === 0 && consultaInicial)
+  const paginaActual = errorFiltros ? null : remotos?.consulta === consulta ? remotos.resultado : usarInicial ? paginaInicial : null
+  const metadatos = errorFiltros ? null : paginaActual ?? remotos?.resultado ?? paginaInicial
+  const pendiente = Boolean(!errorFiltros && catalogoOficios && !paginaActual && consultaFallida !== consulta)
+  useEffect(() => {
+    if (!catalogoOficios || usarInicial || errorFiltros) return
+    let vigente = true
+    const temporizador = setTimeout(async () => {
+      setConsultaCargando(consulta); setErrorRemoto('')
+      try {
+        const lista = await listarPrestadores(JSON.parse(consulta))
+        if (vigente) { setRemotos({ consulta, resultado: lista }); setConsultaFallida(null) }
+      } catch (fallo) { if (vigente) { setErrorRemoto(fallo.message); setConsultaFallida(consulta) } }
+      finally { if (vigente) setConsultaCargando(null) }
+    }, 300)
+    return () => { vigente = false; clearTimeout(temporizador) }
+  }, [catalogoOficios, consulta, revision, usarInicial, errorFiltros])
+  const listaActual = errorFiltros ? SIN_REGISTROS : paginaActual?.registros ?? (metadatos?.paginada ? SIN_REGISTROS : prestadores)
   const precioNegativo =
     filtros.precioMaximo !== '' && Number(filtros.precioMaximo) < 0
-  const opciones = obtenerOpcionesFiltros(listaActual)
+  const opciones = obtenerOpcionesFiltros([...prestadores, ...listaActual])
+  if (filtros.zona && !opciones.zonas.includes(filtros.zona)) opciones.zonas.push(filtros.zona)
   if (catalogoOficios) opciones.oficios = catalogoOficios.map((oficio) => oficio.nombre)
-  const resultados = useMemo(() => aplicarFiltrosPrestadores(listaActual, termino, filtros), [listaActual, termino, filtros])
-  const marcadoresVisibles = useMemo(() => {
-    if (!marcadoresPublicos) return resultados
-    if (!termino && !Object.values(filtros).some(Boolean)) return marcadoresPublicos
-    return marcadoresPublicos.filter((marcador) => resultados.some((prestador) => prestador.id === marcador.id))
-  }, [marcadoresPublicos, resultados, termino, filtros])
+  const resultados = useMemo(() => filtrosRemotos ? listaActual : aplicarFiltrosPrestadores(listaActual, paginaActual?.paginada ? '' : termino,
+    paginaActual?.paginada ? { zona: filtros.zona, precioMaximo: filtros.precioMaximo } : filtros), [listaActual, termino, filtros, paginaActual, filtrosRemotos])
+  // Oficio se resuelve sobre todos los marcadores en backend; el promedio está en el DTO.
+  const marcadoresBase = mapaRemoto && mapaRemoto.oficioId === oficioMapa ? mapaRemoto.registros : !oficioMapa ? marcadoresPublicos : SIN_REGISTROS
+  const marcadoresFiltrados = useMemo(() => (marcadoresBase ?? SIN_REGISTROS).filter(marcador =>
+    filtros.calificacionMinima === '' || (Number.isFinite(marcador.promedio) && marcador.promedio >= Number(filtros.calificacionMinima))), [marcadoresBase, filtros.calificacionMinima])
+  const marcadoresVisibles = marcadoresPublicos === undefined ? resultados : marcadoresFiltrados
+  const filtrosLocales = !filtrosRemotos && Boolean(filtros.zona || filtros.precioMaximo !== '')
+  const cargando = !errorFiltros && (consultaCargando === consulta || pendiente)
+  const errorActual = consultaFallida === consulta ? errorRemoto : ''
 
   const prestadorSeleccionado = prestadores.find(
     (prestador) => prestador.id === prestadorSeleccionadoId
   )
 
   function actualizarFiltro(nombre, valor) {
+    setPagina(1)
     setFiltros((anteriores) => ({
       ...anteriores,
       [nombre]: valor,
@@ -71,12 +113,15 @@ export function BuscadorPrestadores({ prestadores, calificaciones = [], catalogo
   }
 
   function limpiarFiltros() {
+    setPagina(1)
     setTermino('')
     setFiltros({ ...FILTROS_INICIALES })
   }
 
+  function volverDeFicha() { setPrestadorSeleccionadoId(null); revalidar() }
+
   if (prestadorSeleccionadoId !== null && catalogoOficios) {
-    return <FichaPrestadorRemota key={prestadorSeleccionadoId} id={prestadorSeleccionadoId} referencia={ubicacionReferencia} onVolver={() => setPrestadorSeleccionadoId(null)} />
+    return <FichaPrestadorRemota key={prestadorSeleccionadoId} id={prestadorSeleccionadoId} referencia={ubicacionReferencia} onVolver={volverDeFicha} />
   }
   if (prestadorSeleccionado) {
     return (
@@ -91,8 +136,8 @@ export function BuscadorPrestadores({ prestadores, calificaciones = [], catalogo
 
   return (
     <section className="buscador-prestadores">
-      {cargandoRemoto && <p role="status">Actualizando búsqueda...</p>}
-      {errorRemoto && <p role="alert">{errorRemoto}</p>}
+      {cargando && <p role="status">Actualizando búsqueda...</p>}
+      {errorActual && <div role="alert"><p>{errorActual}</p><button type="button" onClick={() => { setConsultaFallida(null); revalidar() }}>Reintentar búsqueda</button></div>}
       <div className="filtros-prestadores">
         <h2>Buscar profesionales</h2>
         <div className="filtros-campo filtros-busqueda">
@@ -103,7 +148,7 @@ export function BuscadorPrestadores({ prestadores, calificaciones = [], catalogo
             maxLength={100}
             type="text"
             value={termino}
-            onChange={(evento) => setTermino(evento.target.value)}
+            onChange={(evento) => { setPagina(1); setTermino(evento.target.value) }}
             placeholder="Nombre, oficio o zona"
           />
         </div>
@@ -125,7 +170,13 @@ export function BuscadorPrestadores({ prestadores, calificaciones = [], catalogo
 
           <div className="filtros-campo">
             <label htmlFor="filtro-zona">Zona</label>
-            <select
+            {filtrosRemotos ? <>
+              <input id="filtro-zona" type="text" list={zonasId} maxLength={100} value={filtros.zona}
+                onChange={evento => actualizarFiltro('zona', evento.target.value)} aria-invalid={Boolean(preparados.errores.zona)} aria-describedby={`${zonasId}-ayuda`} placeholder="Sin filtro de zona" />
+              <datalist id={zonasId}>{opciones.zonas.map(zona => <option key={zona} value={zona} />)}</datalist>
+              <p id={`${zonasId}-ayuda`}>Escribí la zona exacta. Las sugerencias son parciales; podés buscar una zona que no figure.</p>
+              {preparados.errores.zona && <p role="alert">{preparados.errores.zona}</p>}
+            </> : <select
               id="filtro-zona"
               value={filtros.zona}
               onChange={(evento) => actualizarFiltro('zona', evento.target.value)}
@@ -134,22 +185,24 @@ export function BuscadorPrestadores({ prestadores, calificaciones = [], catalogo
               {opciones.zonas.map((zona) => (
                 <option key={zona} value={zona}>{zona}</option>
               ))}
-            </select>
+            </select>}
           </div>
 
           <div className="filtros-campo">
             <label htmlFor="filtro-precio">Precio máximo</label>
             <input
               id="filtro-precio"
-              type="number"
+              type={filtrosRemotos ? 'text' : 'number'}
+              inputMode="decimal"
               min="0"
-              step="1000"
+              step={filtrosRemotos ? undefined : '1000'}
               placeholder="Sin límite"
               value={filtros.precioMaximo}
               onChange={(evento) => actualizarFiltro('precioMaximo', evento.target.value)}
-              aria-invalid={precioNegativo}
+              aria-invalid={filtrosRemotos ? Boolean(preparados.errores.presupuesto) : precioNegativo}
             />
-            {precioNegativo && (
+            {filtrosRemotos && preparados.errores.presupuesto && <p role="alert">{preparados.errores.presupuesto}</p>}
+            {!filtrosRemotos && precioNegativo && (
               <p role="alert">El precio máximo no puede ser negativo.</p>
             )}
           </div>
@@ -193,6 +246,11 @@ export function BuscadorPrestadores({ prestadores, calificaciones = [], catalogo
         </div>
       </div>
 
+      {marcadoresPublicos && <>
+        <p className="directorio-aclaracion" role="note">El mapa es independiente de las páginas: hasta 200 prestadores disponibles con coordenadas aproximadas. Aplica oficio y calificación mínima. Texto, zona y presupuesto solo filtran el listado: el mapa no tiene zona, precio ni todos los oficios para reproducir esos filtros. No representa a todos los prestadores de la plataforma.</p>
+        {!mapaInicial && mapaRemoto?.consulta !== consultaMapa && <p role="status">Actualizando ubicaciones públicas...</p>}
+        {errorMapa?.consulta === consultaMapa && <div role="alert"><p>No se pudieron actualizar las ubicaciones: {errorMapa.mensaje}</p><button type="button" onClick={() => setRevisionMapa(valor => valor + 1)}>Reintentar mapa</button></div>}
+      </>}
       <MapaPrestadores
         prestadores={marcadoresVisibles}
         onSeleccionar={setPrestadorSeleccionadoId}
@@ -202,8 +260,22 @@ export function BuscadorPrestadores({ prestadores, calificaciones = [], catalogo
 
       <section className="directorio-resultados" ref={resultadosRef} aria-labelledby="directorio-resultados-titulo">
         <div className="directorio-resultados-cabecera"><h2 id="directorio-resultados-titulo">Prestadores encontrados</h2><p role="status">Mostrando {resultados.length} {resultados.length === 1 ? 'resultado' : 'resultados'}</p></div>
+        {catalogoOficios && <p className="directorio-aclaracion">{filtrosRemotos
+          ? 'Zona y precio máximo se aplican en el servidor antes de paginar. El total incluye todos los filtros del listado.'
+          : 'Zona y precio máximo se aplican solo a los registros de la página recibida. Puede haber coincidencias en otras páginas. Las zonas disponibles provienen de los registros recibidos.'}</p>}
+        {metadatos?.paginada ? <>
+          <p>Total informado por el servidor{paginaActual ? '' : ' en la última consulta confirmada'}: {metadatos.totalRegistros}{filtrosLocales ? ' (sin aplicar zona ni precio máximo).' : '.'}</p>
+          {metadatos.totalPaginas === 0 ? <p>No hay páginas de resultados.</p> : <nav className="directorio-paginacion" aria-label="Paginación de prestadores">
+            <button type="button" disabled={cargando || Boolean(errorActual) || pagina <= 1} onClick={() => setPagina(valor => valor - 1)}>Anterior</button>
+            <span aria-live="polite">Página {metadatos.pagina} de {metadatos.totalPaginas}{metadatos.pagina > metadatos.totalPaginas ? ' (fuera de rango)' : ''}{paginaActual ? '' : ' · última confirmada'}</span>
+            <button type="button" disabled={cargando || Boolean(errorActual) || pagina >= metadatos.totalPaginas} onClick={() => setPagina(valor => valor + 1)}>Siguiente</button>
+          </nav>}
+          {pagina > 1 && !cargando && (errorActual || paginaActual?.registros.length === 0) && <button type="button" onClick={() => setPagina(1)}>Volver a la primera página</button>}
+        </> : paginaActual && <p>Respuesta sin paginación: se muestran los registros recibidos; el total global no está disponible.</p>}
       {resultados.length === 0 ? (
-        <p>No se encontraron prestadores con los criterios seleccionados.</p>
+        !cargando && !errorActual && !errorFiltros && <p>{catalogoOficios && (paginaActual?.paginada || filtrosLocales)
+          ? paginaActual?.totalRegistros === 0 ? 'No se encontraron prestadores para los filtros enviados al servidor.' : 'No hay coincidencias en esta página. Puede haber resultados en otras páginas.'
+          : 'No se encontraron prestadores con los criterios seleccionados.'}</p>
       ) : (
         <ul className="lista-prestadores">
           {resultados.map((prestador) => (

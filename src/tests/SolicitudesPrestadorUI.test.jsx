@@ -121,7 +121,7 @@ describe('F-13 - Pantalla de solicitudes del prestador', () => {
     )
 
     expect(
-      screen.queryByText('Reparar una pérdida de agua.')
+      screen.queryByRole('heading', { name: 'Detalle de solicitud' })
     ).toBeNull()
   })
 

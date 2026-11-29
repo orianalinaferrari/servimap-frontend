@@ -9,11 +9,11 @@ export function ModeracionComentarios({ prestadores, calificaciones, onModerar }
 
   const publicadas = calificaciones.filter((calificacion) => !calificacion.moderada)
   const ocultas = calificaciones.filter((calificacion) => calificacion.moderada)
-  const nombreCliente = (calificacion) => calificacion.clienteNombre || `Cliente ${calificacion.clienteId}`
+  const nombreCliente = (calificacion) => calificacion.clienteNombre || 'Cliente'
 
   function nombrePrestador(prestadorId) {
     const prestador = prestadores.find((p) => p.id === prestadorId)
-    return prestador ? prestador.nombre : `Prestador ${prestadorId}`
+    return prestador ? prestador.nombre : 'Prestador'
   }
 
   function cancelar() {

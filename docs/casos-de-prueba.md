@@ -1,5 +1,39 @@
 # Casos de prueba – Frontend ServiMap (F-26)
 
+## Actualización 29/11/2026 — compatibilidad del verificador QA
+
+Seis casos nuevos en `LecturasQa.test.js`: página válida y ficha, página incorrecta,
+total negativo, totalPaginas incoherente, datos privados y registros duplicados.
+Se conserva la lectura del array anterior. Suite completa: 1129 tests en 88 archivos.
+Las lecturas públicas reales y las pruebas autenticadas simuladas se distinguen en
+el [cierre de entrega](cierre-frontend-2026-11-28.md#cierre-de-entrega--29112026).
+
+## Actualización 28/11/2026 — números y fotos
+
+`NumerosFotosCuenta.test.jsx`: 66 casos nuevos; registro/login/GET, números
+inmutables y UUID para operar; ambos roles, archivos binarios/MIME/firmas, tamaño
+exacto y exceso, respuestas inválidas y HTTP 400/401/403/404/413, recarga simulada,
+sesiones y respuestas tardías, duplicados, nombre concurrente y almacenamiento.
+QA `qa-numeros-fotos.mjs`: 15 verificaciones por rol y cuatro anchos, con recarga
+del navegador contra API simulada. Suite/QA generales y cobertura finales están en
+[cierre del 28/11](cierre-frontend-2026-11-28.md). No acredita backend real.
+
+## Regresión de cierre local — 26/11/2026
+
+| Caso | Evidencia automatizada | Resultado local |
+| --- | --- | --- |
+| Fechas nuevas/históricas y null, ambos roles | CierreFrontend + TransicionesBackendQA | Aprobado con HTTP simulado |
+| Nombre y contraseña simultáneos sin cambiar sesión | CierreFrontend; QA cuenta `--con-nombre` | Aprobado; recarga simulada, no backend real |
+| Oficio remoto y promedio local del mapa; DTO inválido, errores y respuestas tardías | CierreFrontend; MapaPrestadoresUI | Aprobado |
+| Paginación, filtros remotos apagados/activados por contrato y PE-01 | PaginacionPrestadores; FiltrosRemotosPrestadores; BusquedaZonaNula | Aprobado |
+| Recuperar reputación al volver a vista y moderación confirmada | CierreFrontend; BackendCalificaciones | Aprobado |
+| Oficio 409 sin duplicar ni perder borrador | CierreFrontend | Aprobado en alta y edición |
+| Foto fallida/nueva URL, credenciales, contenido activo y HTTPS | CierreFrontend; FotoPrestador | Aprobado |
+| UUID ausentes en textos y operaciones conservadas | TransicionesBackendQA; SolicitudesVariantes; QA navegador | Ver resultados finales en cierre |
+
+Suite final y cobertura documentadas en [cierre](cierre-frontend-2026-11-26.md).
+No se eliminan los casos históricos que siguen a continuación.
+
 > Evidencia histórica del prototipo del 26/10; sus nombres y cantidades son fixtures, no datos actuales de la API. La aceptación vigente y sus límites están en [entrega final](entrega-final.md).
 
 Responsable: Joaquim Oliveira
@@ -32,6 +66,12 @@ Resultado: ✅ Pasa · ❌ Falla
 **Resumen:** 18 casos ejecutados · 18 pasan · 0 fallan
 
 ## Pruebas automáticas
+
+La corrección #2 agrega casos automatizados de paginación y regresión en
+`src/tests/PaginacionPrestadores.test.jsx`. El contrato, compatibilidad con arrays,
+límites del mapa/filtros y validación pendiente en preview están en
+[paginación de prestadores](paginacion-prestadores-backend.md). Estos casos usan
+HTTP simulado y no modifican los resultados manuales históricos anteriores.
 
 Además de estas pruebas manuales, se ejecutaron **322 tests automáticos** (Vitest + Testing Library) al integrar temporalmente F-26 con la rama `develop`. Los 322 tests pasaron correctamente.
 La moderación de comentarios y el panel de administración necesitan una sesión de Administrador, así que se prueban con tests automáticos (`ModeracionComentarios.test.jsx`, `PanelAdministracion.test.jsx`) hasta que el backend esté conectado.

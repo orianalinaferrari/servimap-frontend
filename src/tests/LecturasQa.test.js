@@ -31,6 +31,24 @@ describe('Lecturas contra fixture local', () => {
     ])
     expect(resultados.find((r) => r.ruta === '/api/prestadores?limit=50').elementos).toBeGreaterThan(0)
   })
+  it('valida también el contrato paginado y sigue consultando la ficha', async () => {
+    const origin = await fixture((ruta, r) => ruta.startsWith('/api/prestadores?')
+      ? { ...r, body: { registros: r.body, totalRegistros: r.body.length, pagina: 1, limite: 50, totalPaginas: Math.ceil(r.body.length / 50) } } : r)
+    const resultados = await verificarLecturas({ origin, web: WEB })
+    expect(resultados.find(r => r.ruta === '/api/prestadores?limit=50').elementos).toBeGreaterThan(0)
+    expect(resultados.at(-1)).toMatchObject({ ruta: '/api/prestadores/:id', status: 200 })
+  })
+  it.each([
+    ['página no solicitada', pagina => ({ ...pagina, pagina: 2 })],
+    ['total incoherente', pagina => ({ ...pagina, totalRegistros: -1 })],
+    ['páginas incoherentes', pagina => ({ ...pagina, totalPaginas: 9 })],
+    ['registro privado', pagina => ({ ...pagina, registros: pagina.registros.map(p => ({ ...p, dni: '12345678' })) })],
+    ['registros duplicados', pagina => ({ ...pagina, registros: [pagina.registros[0], pagina.registros[0]], totalRegistros: 2 })],
+  ])('rechaza contrato paginado con %s', async (_, alterarPagina) => {
+    const origin = await fixture((ruta, r) => ruta.startsWith('/api/prestadores?')
+      ? { ...r, body: alterarPagina({ registros: r.body, totalRegistros: r.body.length, pagina: 1, limite: 50, totalPaginas: Math.ceil(r.body.length / 50) }) } : r)
+    await expect(verificarLecturas({ origin, web: WEB })).rejects.toThrow()
+  })
   it.each([
     ['un dato privado expuesto en el directorio', (ruta, r) => ruta.startsWith('/api/prestadores?') ? { ...r, body: r.body.map((p) => ({ ...p, dni: '12345678' })) } : r, /dni/],
     ['una ruta protegida accesible sin token', (ruta, r) => ruta === '/api/solicitudes' ? { status: 200, body: [] } : r, /\/api\/solicitudes/],

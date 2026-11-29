@@ -1,5 +1,10 @@
 # Preguntas frecuentes y ayudas breves
 
+Actualización 28/11/2026: se mantienen diez FAQs y tooltips. Se actualizan la ayuda
+de cuenta/perfil con números de solo lectura y fotos binarias para ambos roles,
+sin agregar recuperación de contraseña, pagos, consultas ni reembolsos. Manual
+vigente: [cuenta y solicitudes](manual-cuenta-y-solicitudes.md).
+
 Rama `feature/faqs-ayuda`, creada desde `main` actualizado (`b987c970930f312a987ccafb607d52281053668d`), después de verificar que el PR #33 estaba fusionado. Árbol inicialmente limpio. Trabajo local, sin commit, push ni PR.
 
 ## Alcance
@@ -37,7 +42,7 @@ Referencias del backend, solo lectura:
 - Pagos acordados entre las partes fuera de ServiMap; precios orientativos. Sin cobros, reembolsos ni gestión de disputas.
 - No hay recuperación de contraseña ni reactivación de cuentas desde la ayuda. No se inventa un canal de soporte.
 - Los filtros no garantizan un presupuesto: precio máximo compara contra el mínimo publicado; sin precio/calificación informados, el resultado se excluye al aplicar el filtro respectivo. La búsqueda muestra el conjunto recibido de la API; no se promete un listado exhaustivo ni orden por cercanía.
-- La foto usa una URL pública. Nombre y email de la cuenta no son editables desde el formulario profesional. Los cambios de oficios requieren Guardar oficios.
+- Ambos roles pueden subir/reemplazar/eliminar JPG/PNG/WebP de hasta 2 MB y conservar URLs anteriores. Nombre se cambia mediante Editar nombre; email y número no se editan. Los cambios de oficios requieren Guardar oficios.
 - La revisión se basa en UI, código y contratos publicados; no certifica nuevos recorridos autenticados en producción ni altera su funcionamiento.
 
 ## Validación reproducible

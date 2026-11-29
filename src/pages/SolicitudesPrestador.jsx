@@ -1,5 +1,6 @@
 import EstadoSolicitud from '../components/EstadoSolicitud'
 import CamposDetalleSolicitud from '../components/CamposDetalleSolicitud'
+import NumeroPublico from '../components/NumeroPublico'
 import { IconoPrestador } from '../components/prestador/IconoPrestador'
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -50,7 +51,7 @@ function DetalleSolicitudPrestador({ solicitud, onCerrar }) {
   return (
     <section className="solicitudes-prestador-detalle">
       <div className="solicitudes-prestador-encabezado">
-        <h3>Detalle de solicitud · ID: {solicitud.id}</h3>
+        <h3>Detalle de solicitud</h3>
         <button type="button" onClick={onCerrar}>
           Cerrar detalle
         </button>
@@ -287,10 +288,9 @@ function SolicitudesPrestador() {
                     <strong>Cliente:</strong>{' '}
                     {obtenerNombreCliente(solicitud)}
                   </p>
+                  {!mostrandoDetalle && <p>{mostrarValor(solicitud.descripcion)}</p>}
+                  {!mostrandoDetalle && <><NumeroPublico numero={solicitud.numero} /><NumeroPublico numero={solicitud.cliente?.numero} etiqueta="Número de cliente" /></>}
 
-                  <p>
-                    <strong>ID de solicitud:</strong> {solicitud.id}
-                  </p>
 
                   <div className="solicitudes-prestador-acciones">
                     {acciones.verDetalle && (

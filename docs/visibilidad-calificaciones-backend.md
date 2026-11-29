@@ -1,5 +1,11 @@
 # Calificaciones ocultas: auditoría y corrección pendiente
 
+Actualización 26/11/2026: el defecto backend descrito abajo ya está corregido en
+`develop` `8fc810f` (PR #52). Se verificó `moderada: false` en ambos agregados.
+Falta certificar la release desplegada; no pedir nuevamente esa implementación.
+Frontend revalida al recuperar la vista, sin recalcular promedios ni polling.
+Ver [estado y QA actuales](cierre-frontend-2026-11-26.md). El resto conserva la auditoría histórica.
+
 ## Resultado (03/11/2026)
 
 El requerimiento **no está resuelto en los agregados del backend**: las

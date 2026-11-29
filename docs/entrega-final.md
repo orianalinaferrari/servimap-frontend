@@ -1,5 +1,9 @@
 # Entrega universitaria — auditoría del 29/10/2026
 
+La preparación actual para el 30/11/2026 está en el [cierre revalidado el 29/11](cierre-frontend-2026-11-28.md#cierre-de-entrega--29112026).
+La auditoría de abajo es histórica; sus métricas no sustituyen QA de la integración
+ni prueban disponibilidad de los contratos backend nuevos.
+
 Base auditada: `feature/release-servimap`, `e56b0ab216efa57a120a2b1ea0ae6edda3a3faa8`, inicialmente limpia y sincronizada. PR [#29](https://github.com/orianalinaferrari/servimap-frontend/pull/29) abierto en borrador hacia `develop`. El commit de esta documentación se consulta con `git log -1 --oneline`.
 
 **Dictamen:** frontend preparado para presentar con límites explícitos. La aceptación funcional completa y la publicación real siguen pendientes. No se encontraron defectos funcionales prioritarios reproducibles en el alcance revisado; no se modificaron código, dependencias, backend ni datos productivos.

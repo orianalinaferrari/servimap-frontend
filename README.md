@@ -1,5 +1,21 @@
 # ServiMap
 
+**Cierre 29/11/2026:** 1129 tests, lint/build y QA con Node 24.22.3 aprobados;
+lecturas públicas reales verificadas, pruebas autenticadas aún simuladas.
+[Estado de las nueve mejoras y condiciones de despliegue](docs/cierre-frontend-2026-11-28.md#cierre-de-entrega--29112026).
+
+**Actualización 28/11/2026:** números públicos de cuenta/solicitud/cliente y fotos
+binarias para CLIENTE/PRESTADOR completados en integración local. Ver
+[manual de cuenta y solicitudes](docs/manual-cuenta-y-solicitudes.md) y
+[validación/checklist actual](docs/cierre-frontend-2026-11-28.md). Backend develop y
+migraciones confirmados por el equipo; producción y despliegue conjunto por Valen pendientes.
+
+**Cierre local 26/11/2026:** integración de paginación, filtros remotos apagados,
+nombre y contraseña, fechas, mapa y regresiones. Estado vigente, contratos,
+dependencias de backend/profesora y plan de despliegue/rollback en
+[cierre integral del frontend](docs/cierre-frontend-2026-11-26.md). Esa evidencia histórica
+no certifica integración real. La rama actual está publicada en el PR #47.
+
 **Revisión del PR #31 (30/10/2026):** en `feature/sonarqube-seguridad-servimap`: 508 tests, lint/build correctos, audit npm con 0 vulnerabilidades y cobertura fusionada de 77,20% global (93,07% en `src`). La ejecución pull_request #37 del commit `064978e` aprobó CI y el Gate con cobertura nueva 94,1%, ratings A/A/A y hotspots 100%. Tras la estabilización (`9b61e2f`), las ejecuciones push #38 y pull_request #39 terminaron en éxito; también #40/#41 del commit `8a452ec` (redirección por rol). **Cambios locales posteriores, sin commit:** perfil de solo lectura del cliente, completar perfil del prestador tras el login y avatar con iniciales; 553 tests, lint/build y QA de navegador correctos; cobertura local fusionada 78,46% global (líneas + ramas) y 90,94% en `src`. Ver [causas, cambios y evidencia](docs/seguridad-sonarqube.md); las cifras de la entrega original que siguen son históricas respecto de esta revisión.
 
 Frontend de una plataforma de servicios del hogar, desarrollado con **React y Vite** para la materia **Construcción de Software**. Conecta clientes con prestadores mediante un directorio, un mapa y un circuito de solicitudes, calificaciones y administración.
@@ -64,7 +80,7 @@ El administrador no hereda las operaciones de cliente o prestador. La UI restrin
 
 1. Elegir «Empezar como cliente» en la landing, o explorar servicios sin sesión.
 2. Registrarse y luego iniciar sesión; el registro no inicia sesión automáticamente.
-3. El login lleva a `/cliente`. El avatar con iniciales del header abre «Mi perfil» (`/cliente/perfil`): nombre, email, DNI y fecha de alta de `GET /api/auth/me`, de solo lectura.
+3. El login lleva a `/cliente`. El avatar con iniciales del header abre «Mi perfil» (`/cliente/perfil`): nombre, email, DNI y fecha de alta de `GET /api/auth/me`. Solo el nombre es editable mediante `PATCH /api/auth/me` (backend PR #54, pendiente de despliegue).
 4. Buscar un prestador, abrir su ficha y pulsar «Solicitar servicio» si está disponible.
 5. Seleccionar un oficio ofrecido, describir el trabajo y, opcionalmente, indicar dirección/contacto preferido.
 6. Consultar «Mis solicitudes», abrir el detalle y cancelar una pendiente o aceptada con confirmación.
@@ -188,7 +204,7 @@ Referencias: [rutas](src/routes/AppRoutes.jsx), [HTTP](src/services/apiClient.js
 | `/prestadores` | Público | Directorio, mapa, ficha y estado de creación de solicitud. |
 | `/cliente` | CLIENTE | Panel de accesos. |
 | `/cliente/solicitudes` | CLIENTE | Historial, detalle, cancelación y calificación. |
-| `/cliente/perfil` | CLIENTE | Datos personales de solo lectura (DNI no editable). |
+| `/cliente/perfil` | CLIENTE | Edición del nombre; email, DNI, rol y fecha de alta sin cambios. |
 | `/prestador` | PRESTADOR | Resumen y actividad reciente. |
 | `/prestador/solicitudes` | PRESTADOR | Pedidos recibidos y transiciones. |
 | `/prestador/perfil` | PRESTADOR | Perfil propio y edición. |
@@ -212,15 +228,15 @@ La landing presenta dos accesos con rol preseleccionado. El modal usa `dialog`, 
 
 ### Directorio y fichas
 
-Se cargan catálogo activo, prestadores y marcadores. Texto, oficio por ID, calificación mínima y disponibilidad disparan consultas remotas con espera de 300 ms. Zona y precio se aplican sobre el conjunto cargado; el precio compara el presupuesto del filtro con el precio mínimo del profesional.
+Se cargan catálogo activo, prestadores y marcadores. Texto, oficio por ID, calificación mínima y disponibilidad disparan consultas remotas con espera de 300 ms. Zona y precio se conservan locales por defecto; su integración remota requiere activar explícitamente el contrato backend #57 sobre un origen verificado.
 
-Se solicitan hasta **50 prestadores por consulta**, sin paginación en la UI. El mapa admite hasta **200 marcadores** por contrato; con filtros se restringe a IDs de los resultados del listado. No se garantiza exhaustividad por zona/precio ni un resultado ilimitado.
+Se solicitan **50 prestadores por página**, con controles anterior/siguiente y totales del servidor. Sin activar #57 se admite el array antiguo sin totales globales y zona/precio filtran solo la página, con aclaración visible. Con activación verificada se envían `zona` y `presupuesto`, se usan los totales filtrados y no se vuelve a filtrar localmente; zona admite texto libre con sugerencias parciales. El mapa conserva sus reglas y endpoint independientes. Ver [paginación](docs/paginacion-prestadores-backend.md) y [activación de filtros remotos](docs/filtros-remotos-prestadores.md).
 
 La ficha remota muestra la información disponible, contactos, precios, reputación y comentarios no moderados. No se rellenan datos inexistentes con información ficticia.
 
 ### Cliente
 
-«Mi perfil» muestra los datos de `GET /api/auth/me` sin campos editables. **Dependencia del backend:** Swagger no ofrece un endpoint para actualizar datos del cliente o del usuario (solo `PUT /api/prestadores/me`); hasta que exista, el frontend no simula guardados (ni localStorage ni estado temporal). Pedido al equipo backend: por ejemplo `PUT /api/usuarios/me` con los campos editables y sus validaciones, manteniendo el DNI inmutable.
+«Mi perfil» permite editar únicamente el nombre con `PATCH /api/auth/me`. Requiere nombre no vacío tras trim y hasta 100 caracteres. Solo una respuesta confirmada actualiza la sesión, el encabezado y el perfil; un rechazo conserva el borrador sin anunciar guardado. Email, DNI y rol no se envían ni se modifican. **Dependencia:** desplegar backend PR #54 y verificar la integración real. Ver [contrato y validación de edición de nombre](docs/edicion-nombre-usuario.md).
 
 El panel ofrece accesos; no tiene contadores. El historial muestra oficio, prestador, identificador, estado y detalle. Crear una solicitud utiliza los IDs reales del perfil y del oficio obtenidos de la ficha; el nombre del oficio solo sirve para selección/presentación.
 
@@ -228,7 +244,7 @@ Cancelar requiere confirmación. Calificar usa radios nativos con estrellas SVG,
 
 ### Prestador
 
-El panel cuenta solicitudes recibidas, pendientes, aceptadas y finalizadas; muestra actividad reciente y permite actualizar. El perfil reúne identidad, contactos, zona, oficios, precios, disponibilidad y reseñas. El avatar es tipográfico; la foto se configura por URL, sin carga de archivos.
+El panel cuenta solicitudes recibidas, pendientes, aceptadas y finalizadas; muestra actividad reciente y permite actualizar. El perfil reúne identidad, número de cuenta, contactos, zona, oficios, precios, disponibilidad y reseñas. Ambos roles pueden subir, reemplazar y eliminar una foto JPG/PNG/WebP de hasta 2 MB desde Mi perfil. Se conservan referencias URL anteriores; sin imagen válida se usan iniciales/ícono.
 
 La edición mantiene coordenadas privadas y valida teléfonos, rangos geográficos y precios. Los campos numéricos vacíos conservan el valor anterior. La descripción/contactos inicialmente ausentes se omiten si siguen vacíos; no se permite borrar con una cadena vacía un contacto guardado que el contrato rechaza.
 
@@ -245,6 +261,7 @@ Ocultar un comentario exige motivo no vacío de hasta 200 caracteres y respuesta
 - Registro: nombre y apellido en un campo, email, DNI, contraseña, confirmación y CLIENTE/PRESTADOR.
 - DNI: se eliminan puntos/espacios; se requieren 7 u 8 dígitos. Email se normaliza a minúsculas; contraseña de al menos 8 caracteres y confirmación coincidente.
 - La confirmación no se envía a la API. Un registro exitoso invita a iniciar sesión y limpia contraseña/DNI del formulario.
+- Corrección #8: CLIENTE y PRESTADOR pueden cambiar su contraseña desde la sección «Seguridad de la cuenta» de su perfil. Usa únicamente PATCH `/api/auth/me/password`, con contraseña actual, nueva (mínimo 8, distinta) y confirmación local, sin trim. Solo confirma éxito tras respuesta válida; no cierra otras sesiones. Backend PR #54 pendiente de despliegue e integración real. Ver [contrato y validación](docs/cambio-contrasena-usuario.md).
 - Login recibe JWT/usuario. El token se guarda en `sessionStorage`, clave `servimap-jwt`; no se persisten el usuario ni su DNI.
 - Sobrevive a recargar la pestaña mientras sea válido. No usa `localStorage` ni garantiza sincronización entre pestañas.
 - Se comprueba `exp` para anticipar vencimiento y se consulta `/api/auth/me` para recuperar/revalidar identidad. Decodificar `exp` no verifica la firma: esa es responsabilidad del backend.
@@ -274,8 +291,12 @@ Las rutas se concatenan al origen. «Propio» significa que el backend verifica 
 | POST `/api/auth/register` | Público | `{nombre,dni,email,password,rol}`; usuario, 201. |
 | POST `/api/auth/login` | Público | `{email,password}`; `{token,usuario}`. |
 | GET `/api/auth/me` | Autenticado | Usuario vigente; no es búsqueda pública de personas. |
+| PUT `/api/auth/me/foto` | CLIENTE/PRESTADOR | Archivo binario JPG/PNG/WebP ≤2 MiB; Content-Type real y Bearer, sin FormData. Confirma `{fotoPerfil:URL}`. |
+| DELETE `/api/auth/me/foto` | CLIENTE/PRESTADOR | Sin body; confirma `{fotoPerfil:null}`. 404 si no había foto. |
+| PATCH `/api/auth/me` | CLIENTE/PRESTADOR | Solo `{nombre}`; perfil plano confirmado. Backend PR #54 pendiente de despliegue. |
+| PATCH `/api/auth/me/password` | CLIENTE/PRESTADOR | Solo `{passwordActual,passwordNueva}`; confirma `{mensaje:"Contraseña actualizada"}`. Backend PR #54 pendiente de despliegue. |
 | GET `/api/oficios` | Público | Array activo: `id`, `nombre`, `categoria`, `activo`. |
-| GET `/api/prestadores` | Público | UI envía `limit=50`, `q`, `oficioId`, `calificacionMin`, `disponible` cuando corresponden. |
+| GET `/api/prestadores` | Público | UI envía `page`, `limit=50`, `q`, `oficioId`, `calificacionMin`, `disponible` cuando corresponden. Sobre paginado confirmado por backend el 25/11: `registros,totalRegistros,pagina,limite,totalPaginas`; integración real pendiente de validar. |
 | GET `/api/prestadores/:id` | Público | Ficha, contactos, reputación y comentarios públicos. |
 | GET `/api/prestadores/mapa` | Público | Coordenadas aproximadas y `oficioPrincipal`. |
 | GET `/api/prestadores/me` | PRESTADOR | Perfil propio con ubicación privada. |
@@ -388,7 +409,9 @@ Guardar en UTF-8 sin BOM. No sobrescribir configuración personal ni pegar crede
 
 | Variable/archivo | Uso |
 | --- | --- |
-| `VITE_API_URL` | Única variable de aplicación consumida por `src/`. Origen HTTP/HTTPS, **sin `/api` al final**. |
+| `VITE_API_URL` | Origen HTTP/HTTPS de la API, **sin `/api` al final**. |
+| `VITE_PRESTADORES_CONTRATO_FILTROS` | Opcional: `zona-presupuesto-v1`, solo después de verificar el despliegue #57. Ausente por defecto. |
+| `VITE_PRESTADORES_FILTROS_API_ORIGIN` | Opcional: debe coincidir exactamente con el origen de `VITE_API_URL`; obligatoria junto con la versión para activar filtros remotos. |
 | `.env.example` | Ejemplo público versionado con origen de la API publicada. |
 | `.env.local` | Configuración personal ignorada por Git. No publicar su contenido. |
 | `.env.production` | Predeterminado público de build; solo URL de API. |
@@ -646,14 +669,14 @@ La revisión por patrones no detectó claves privadas, credenciales de base ni t
 | Estado | Alcance |
 | --- | --- |
 | Implementado | Módulos públicos/por rol descritos, servicios API y estados reales. |
-| Verificado localmente | 484 tests, lint/build, smoke SPA, 84 controles Chrome simulados y contratos backend; cobertura global 63,04%. |
-| Verificado contra API publicada | Lecturas públicas, rechazos protegidos y CORS/preflight; sin escrituras reales. |
-| Pendiente | E2E autenticado real, base autorizada, preview/CORS, cobertura global >=90% (78,46% local; los scripts QA manuales concentran 640 de 883 elementos sin cubrir), duplicación 0% y aceptación de accesibilidad. |
+| Verificado localmente, 29/11 | 1129 tests en 88 archivos, lint/build y siete recorridos QA generales aprobados con Node 24.22.3; fotos/números y nombre/contraseña con 15 verificaciones por rol a cuatro anchos. API simulada; cobertura fusionada 96,39% líneas y 91,17% ramas. |
+| Verificado contra API publicada, 29/11 | Nueve lecturas y 65 controles de navegador público, cuatro marcadores, rechazos protegidos y CORS/preflight de fotos; sin escrituras reales. Sigue devolviendo array e ignorando zona/presupuesto inválidos: no certifica los contratos nuevos. |
+| Pendiente | E2E autenticado real con release backend actualizada, variables efectivas de preview/producción y CORS, CI/Sonar del nuevo commit, duplicación y aceptación de accesibilidad. |
 | Parcial | Búsqueda geográfica, filtros sobre conjuntos limitados y detalle de calificación tras recarga. |
-| Fuera del alcance implementado | Edición del perfil de cliente (falta endpoint backend; existe la vista de solo lectura), propuestas/presupuestos, pagos, chat, agenda/fecha preferida, carga de fotos, refresh token y finalización confirmada por cliente. |
+| Fuera del alcance implementado | Edición de email/DNI/rol/número de cuenta, propuestas/presupuestos, pagos, chat, agenda/fecha preferida, refresh token y finalización confirmada por cliente. |
 
-- **CRÍTICOS:** ninguno confirmado en el frontend revisado; no se requirieron correcciones funcionales.
-- **IMPORTANTES:** cobertura global y ratings Sonar pendientes de confirmar tras las correcciones; validación autenticada/deploy pendientes; alcance geográfico parcial. Corregido: el login ya no vuelve a la landing; cada rol entra a su panel (`/cliente`, `/prestador`, `/admin`) o a la ruta protegida de origen solo si pertenece a ese rol.
+- **CRÍTICOS:** ninguno confirmado pendiente en las validaciones locales; no equivale a certificar producción.
+- **IMPORTANTES:** CI/Sonar, validación autenticada y despliegue coordinado pendientes; alcance geográfico parcial. Cada rol entra a su panel (`/cliente`, `/prestador`, `/admin`) o a la ruta protegida de origen solo si pertenece a ese rol.
 - **MENORES:** documentos históricos, nombres administrativos de respaldo, estrellas de texto públicas y detalles de accesibilidad. CI ahora usa un worker.
 - **LIMITACIONES CONOCIDAS:** las de la sección siguiente.
 
@@ -666,8 +689,8 @@ Los hallazgos actuales se resumen en esta sección y las limitaciones en la sigu
 3. **Sin preview confirmada:** faltan URL, CORS exacto, assets y refresh remoto; configurar Vercel no prueba despliegue.
 4. **Mapa real sin marcadores al consultar:** varios profesionales representativos se probaron con fixtures, sin crearlos en producción.
 5. **Calificación tras recarga:** GET devuelve `calificada`, sin detalle completo de puntaje/comentario. Se impide duplicar; el detalle recién creado vive en la vista y puede perderse al recargar. No hay UI de edición de comentario.
-6. **Búsqueda limitada:** 50 por consulta, zona/precio locales y sin radio; geolocalizar/recentrar no filtra por cercanía.
-7. **Perfil:** algunos campos guardados no se borran enviando vacío. Sin carga de archivos ni edición de nombre/email de cuenta.
+6. **Filtros con alcance parcial por defecto:** zona/precio siguen locales hasta verificar y activar el contrato #57. No se detecta soporte por el sobre paginado. El mapa permanece independiente y geolocalizar/recentrar no filtra por cercanía.
+7. **Perfil:** algunos campos profesionales guardados no se borran enviando vacío. Email/DNI/rol/número no son editables. Nombre, contraseña y fotos necesitan verificar la release backend desplegada; no se asume que producción exponga los contratos nuevos.
 8. **Dispositivos/accesibilidad:** Chrome a cuatro anchos no certifica todos los navegadores, lectores de pantalla o contenidos.
 9. **Herramientas:** persiste el aviso de tamaño MapLibre; las alertas npm conocidas se corrigieron y el audit local final devuelve cero. Sigue pendiente confirmar las métricas Sonar de la nueva rama.
 

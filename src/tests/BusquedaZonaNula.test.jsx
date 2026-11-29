@@ -16,7 +16,7 @@ beforeEach(() => {
   vi.stubEnv('VITE_API_URL', BASE)
   http = instalarHttp((url) => {
     if (url.pathname === '/api/oficios') return respuesta([oficio])
-    if (url.pathname === '/api/prestadores/mapa') return respuesta([sinZona, conZona])
+    if (url.pathname === '/api/prestadores/mapa') return respuesta([sinZona, conZona].map(p => ({ id: p.id, nombre: p.nombre, latitud: -34, longitud: -58, oficioPrincipal: 'Plomero', promedio: 4.5 })))
     if (url.pathname === '/api/prestadores/p1') return respuesta({ ...sinZona, comentarios: [] })
     if (url.pathname === '/api/prestadores') return respuesta(url.searchParams.get('q')?.includes('zzzz') ? [] : [sinZona, conZona])
   })
@@ -42,7 +42,7 @@ describe('Búsqueda con zona opcional del contrato público', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Limpiar filtros' }))
     expect(screen.getByText('Mostrando 2 resultados')).toBeInTheDocument()
   })
-  it('combina filtros, mantiene las tarjetas y sincroniza marcadores al abrir la ficha', async () => {
+  it('combina filtros y conserva marcadores independientes al abrir la ficha', async () => {
     render(<DirectorioPrestadores />)
     await screen.findByRole('button', { name: sinZona.nombre })
     fireEvent.change(screen.getByLabelText('Buscar prestador'), { target: { value: 'PLÓM' } })
@@ -52,7 +52,7 @@ describe('Búsqueda con zona opcional del contrato público', () => {
     fireEvent.click(screen.getByLabelText('Solo prestadores disponibles'))
     expect(screen.getByText('Mostrando 1 resultado')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: sinZona.nombre })).toBeInTheDocument()
-    expect(within(screen.getByRole('region', { name: 'Marcadores de prueba' })).getAllByRole('button')).toHaveLength(1)
+    await waitFor(() => expect(within(screen.getByRole('region', { name: 'Marcadores de prueba' })).getAllByRole('button')).toHaveLength(2))
     fireEvent.click(screen.getByRole('button', { name: 'Marcador p1' }))
     await screen.findByRole('heading', { name: sinZona.nombre })
     expect(screen.getByRole('button', { name: 'Solicitar servicio' })).toBeEnabled()

@@ -1,5 +1,12 @@
 # Integración de ServiMap con el backend
 
+Estado vigente 28/11: [números, fotos y checklist](cierre-frontend-2026-11-28.md).
+Las nueve mejoras y migraciones están integradas/aplicadas según confirmación del
+equipo; falta verificar la release desplegada, sin repetir definiciones ya resueltas.
+
+Actualización 26/11: ver [cierre local y dependencias definitivas](cierre-frontend-2026-11-26.md).
+Las referencias de auditoría de esta sección son históricas; no prueban la release desplegada.
+
 ## Referencia y alcance
 
 Rama frontend: `feature/integracion-backend-servimap`, desde `7f6fd86` de `feature/google-maps-servimap`. Backend inspeccionado en un clon temporal externo, sin cambios: `valenbalda/servimap-backend`, commit `f47eecd` (rama predeterminada `develop`). Se revisaron Swagger, rutas, controladores, servicios, permisos y `prisma/schema.prisma`; la documentación publicada también responde y contiene las rutas de mapa y solicitudes.
@@ -27,15 +34,20 @@ Los IDs de usuario, perfil de prestador, oficio y solicitud son strings distinto
 | Registro | POST `/api/auth/register` | `{nombre,dni,email,password,rol}` → usuario, 201. DNI normalizado sin puntos/espacios, 7–8 dígitos; password ≥8; rol CLIENTE/PRESTADOR. 409 para DNI/email duplicados. |
 | Login | POST `/api/auth/login` | `{email,password}` → `{token,usuario}`. 400/401/403. |
 | Sesión | GET `/api/auth/me` | Bearer → usuario con DNI del dueño; 401/404 invalidan sesión. |
+| Números públicos | Registro/login/GET de cuenta y solicitudes | `numero` entero autogenerado de solo lectura; solicitudes incluyen `cliente.numero`. UUID `id` se conserva para operar, no como rótulo visible. Ausente/incorrecto → No disponible. |
+| Foto de cuenta | PUT/DELETE `/api/auth/me/foto` | Ambos roles, Bearer; PUT binario con MIME real, no FormData, JPG/PNG/WebP ≤2 MiB. Responde `{fotoPerfil:URL}` o `{fotoPerfil:null}` al eliminar; 404 no es éxito. GET/PATCH de cuenta incluyen fotoPerfil, con prioridad sobre respaldo anterior del perfil profesional. |
+| Nombre de cuenta | PATCH `/api/auth/me` | CLIENTE/PRESTADOR, Bearer y JSON `{nombre}`; trim, obligatorio, máximo 100. Devuelve el perfil plano. PR #54 pendiente de despliegue; ver [validación y pendientes](edicion-nombre-usuario.md). |
+| Contraseña | PATCH `/api/auth/me/password` | CLIENTE/PRESTADOR; JSON `{passwordActual,passwordNueva}` → `{mensaje:"Contraseña actualizada"}`. Sin revocación de otros JWT. Backend PR #54 pendiente de despliegue; ver [corrección #8](cambio-contrasena-usuario.md). |
 | Catálogo | GET `/api/oficios` | Array de oficios activos `{id,nombre,categoria,activo}`, público. |
-| Directorio | GET `/api/prestadores` | Filtros `q`, `oficioId`, `calificacionMin`, `disponible`, `limit` (máx. 50). Oficios por objeto y reputación se adaptan a la UI existente. |
+| Directorio | GET `/api/prestadores` | `page` desde 1 y `limit` 1–50; respuesta `registros,totalRegistros,pagina,limite,totalPaginas`. Array antiguo sin totales globales. `zona`/`presupuesto` remotos preparados para #57 bajo [activación explícita por origen](filtros-remotos-prestadores.md); por defecto siguen locales. Los demás filtros se conservan. |
 | Ficha | GET `/api/prestadores/:id` | Datos públicos, contactos, reputación, comentarios sin moderados. |
-| Mapa | GET `/api/prestadores/mapa` | Público, hasta 200 disponibles; coordenadas ya redondeadas a 2 decimales y `oficioPrincipal`. Nunca se consulta `/me` para construir marcadores. |
+| Mapa | GET `/api/prestadores/mapa` | Array independiente, hasta 200 disponibles con coordenadas aproximadas. Solo `oficioId` remoto; promedio permite calificación mínima local. Sin zona/precio/todos los oficios en DTO. No se recorta al listado ni se usa `/me` para marcadores. |
 | Perfil | GET/PUT `/api/prestadores/me` | PRESTADOR. PUT: descripción profesional, foto, zona, coordenadas numéricas, precios, teléfono, WhatsApp, email de contacto y disponible. |
 | Oficios propios | PUT `/api/prestadores/me/oficios` | PRESTADOR, `{oficioIds:[...]}`; reemplaza selección. Lista vacía permitida. |
 | Comentarios recibidos | GET `/api/prestadores/me/calificaciones` | PRESTADOR, array sin moderados. |
 | Crear solicitud | POST `/api/solicitudes` | CLIENTE, `{prestadorId,oficioId,descripcion,direccion?,contactoPreferido?}`. PENDIENTE, 201. Descripción 1–1000. |
 | Mis solicitudes | GET `/api/solicitudes` | CLIENTE/PRESTADOR, array con oficio, cliente/prestador resumidos y `calificada`. |
+| Fechas de solicitudes | GET y transiciones `/api/solicitudes` | #56 agrega `fechaAceptacion`/`fechaFinalizacion`, ISO UTC con Z o null. La UI no infiere fechas históricas y las presenta en Argentina. Despliegue/migración pendientes. |
 | Transiciones | PATCH `/api/solicitudes/:id/aceptar`, `/rechazar`, `/finalizar`, `/cancelar` | Prestador dueño acepta/rechaza PENDIENTE y finaliza ACEPTADA; cliente dueño cancela PENDIENTE o ACEPTADA. Se vuelve a consultar la lista tras confirmar. 403/404/409 preservan el estado previo. |
 | Calificación | POST `/api/calificaciones` | CLIENTE dueño, `{solicitudId,puntaje,comentario}`; FINALIZADA y no calificada. Puntaje entero 1–5, comentario ≤500. |
 | Editar comentario | PATCH `/api/calificaciones/:id/comentario` | Servicio disponible para comentario propio no moderado. La UI solo dispone del detalle recién creado; ver limitaciones siguientes. |
@@ -50,12 +62,12 @@ El cliente envía `Authorization: Bearer` en operaciones autenticadas y `credent
 
 ## Diferencias explícitas respecto del prototipo
 
-- El backend tiene un solo `nombre`: el registro solicita nombre y apellido juntos. No acepta apellido o teléfono en registro. El teléfono/contacto puede editarse en el perfil del prestador; no hay endpoint para editar datos de cuenta o teléfono del cliente. No se finge guardar campos no admitidos.
+- El backend tiene un solo `nombre`: el registro solicita nombre y apellido juntos. Su edición usa exclusivamente PATCH `/api/auth/me` (PR #54, pendiente de despliegue). Email, DNI y rol permanecen intactos. No acepta apellido o teléfono en registro. El teléfono/contacto puede editarse en el perfil del prestador; no se implementa edición de teléfono del cliente.
 - No existe fecha preferida de solicitud: se reemplazó por contacto preferido admitido, sin enviar campos ignorados. La dirección es opcional.
 - No existe finalización en dos etapas ni confirmación del cliente: el prestador finaliza directamente una ACEPTADA. Se retiró esa acción ficticia del cliente. El cliente puede cancelar también ACEPTADAS.
 - No existen propuestas o presupuestos: no se implementaron.
 - El perfil privado admite coordenadas exactas; solo su dueño las ve al editar. El mapa usa exclusivamente `/api/prestadores/mapa`, sin mezclarlas con el perfil privado.
-- El backend limita el directorio a 50 por búsqueda y el mapa a 200. Se aplican filtros de oficio/texto/calificación/disponibilidad en la API; zona y precio siguen filtrando los resultados actuales en frontend porque no son filtros del contrato. No hay cursor/paginación para prometer un catálogo ilimitado.
+- El directorio pagina de a 50 con totales del backend; arrays antiguos no ofrecen páginas ni totales globales. Zona y precio filtran la página por defecto; solo se envían y resuelven remotamente tras activar el contrato #57 verificado. El mapa conserva sus reglas independientes. Ver [paginación](paginacion-prestadores-backend.md) y [activación](filtros-remotos-prestadores.md).
 - `/api/solicitudes` devuelve `calificada`, pero no el ID/puntaje/comentario de esa calificación. Tras recargar se puede impedir duplicarla; no recuperar su detalle ni editarla desde esa lista sin ampliar el contrato. El servicio de edición existe, sin inventar un endpoint de consulta del cliente. Tampoco se inventan nombres de clientes en comentarios públicos; administración muestra IDs si no vienen nombres.
 - Campos numéricos vacíos en edición se omiten para conservar el valor: la validación actual del backend no acepta `null` para borrarlos.
 

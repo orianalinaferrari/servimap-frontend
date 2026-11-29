@@ -2,6 +2,12 @@
 
 ## Solución
 
+Actualización de integración 26/11/2026: mapa independiente del paginado, hasta
+200 ubicaciones públicas; oficioId remoto y calificación mínima local por promedio.
+No se aplican texto/zona/presupuesto sin campos suficientes. Ver [DTO confirmado,
+limitaciones y pruebas](cierre-frontend-2026-11-26.md). Se conservan Liberty,
+referencia manual/GPS y la protección del popup ante resultados equivalentes.
+
 MapLibre GL JS muestra cartografía vectorial de OpenStreetMap servida por la instancia pública de **OpenFreeMap**, estilo **Liberty** (`https://tiles.openfreemap.org/styles/liberty`). El estilo claro mantiene la lectura del mapa y la interfaz aplica crema, verde petróleo y rosa de ServiMap. Los créditos de OpenMapTiles/OpenStreetMap suministrados por el estilo permanecen visibles mediante el control de atribución de MapLibre.
 
 No requiere cuenta, API key, tarjeta ni facturación. No hay variables de mapas que configurar; `.env.example` conserva únicamente la configuración HTTP que ya tenía el proyecto. No se modifican `.env.local` ni archivos privados.

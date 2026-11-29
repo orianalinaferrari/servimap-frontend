@@ -1,5 +1,11 @@
 # Foto de perfil y confirmación de oficios — 01/11/2026
 
+**Actualización 28/11/2026:** el límite histórico de foto solo por URL queda
+superado por PUT binario/DELETE `/api/auth/me/foto` para ambos roles. Se conservan
+URLs anteriores y sus respaldos. El contrato y pruebas de oficios siguen vigentes;
+la exclusión de subida de archivos de esta auditoría es histórica. Ver [manual](manual-cuenta-y-solicitudes.md)
+y [cierre vigente](cierre-frontend-2026-11-28.md).
+
 Rama local: `fix/foto-perfil-prestador`, base `254a0d08`. Ajuste de alcance posterior incluido en el segundo commit local, sin push, merge ni PR. Se preservan la visualización de fotos, la verificación de oficios y la corrección del buscador. Solo se modifica el frontend.
 
 ## Evidencia del contrato real

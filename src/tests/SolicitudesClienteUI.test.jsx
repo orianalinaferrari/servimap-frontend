@@ -123,7 +123,7 @@ describe('F-12 - Pantalla de solicitudes del cliente', () => {
     )
 
     expect(
-      screen.queryByText('Reparar una pérdida de agua en la cocina.')
+      screen.queryByRole('heading', { name: 'Detalle de solicitud' })
     ).toBeNull()
   })
 

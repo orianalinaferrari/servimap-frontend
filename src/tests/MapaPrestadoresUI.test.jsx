@@ -143,7 +143,7 @@ describe('MapLibre y OpenFreeMap', () => {
     const remoto = { ...ecuador, longitud: 2, oficios: catalogo, reputacion: { promedio: null, serviciosFinalizados: 0 }, comentarios: [] }
     const http = vi.fn(async url => new URL(url).searchParams.get('q') === 'fallo'
       ? respuesta({ error: 'Error de búsqueda de prueba' }, 500)
-      : respuesta(new URL(url).pathname === '/api/prestadores' ? [remoto] : remoto))
+      : respuesta(new URL(url).pathname === '/api/prestadores/mapa' ? [ecuador] : new URL(url).pathname === '/api/prestadores' ? [remoto] : remoto))
     vi.stubGlobal('fetch', http)
     render(<BuscadorPrestadores prestadores={[ecuador]} catalogoOficios={catalogo} marcadoresPublicos={[ecuador]} />)
     await waitFor(() => expect(api.Map).toHaveBeenCalledTimes(1))

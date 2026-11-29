@@ -15,7 +15,8 @@ await ejecutarRecorridoDemo({ nombre: 'cliente', apiOrigin: 'http://127.0.0.1:41
   await until('!!document.querySelector(".solicitudes-cliente") && !document.body.textContent.includes("Cargando solicitudes...")','Solicitudes listas');
   check(await ev('![...document.querySelectorAll(".cliente-header nav a")].some(a=>a.getAttribute("href")==="/cliente/solicitudes") && !document.querySelector(".cliente-header nav a.active")'),'Solicitudes accesibles desde el panel sin enlace duplicado en header');
   await screens('solicitudes');
-  const card=id=>'[...document.querySelectorAll(".solicitudes-cliente-tarjeta")].find(e=>e.textContent.includes("00000000-0000-4000-8000-000000000'+id+'"))';
+  const descripciones={601:'Revisión de pérdida de agua en cocina (QA).',603:'Reparación de canilla coordinada con el cliente (QA).',604:'Cambio de tomacorriente completado (QA).'};
+  const card=id=>'[...document.querySelectorAll(".solicitudes-cliente-tarjeta")].find(e=>e.textContent.includes('+JSON.stringify(descripciones[id])+'))';
   if(vacio){
     check(await ev('!!document.querySelector(".solicitudes-cliente-vacio")'),'Estado vacio conservado');
   }else{

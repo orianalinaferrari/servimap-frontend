@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
+import NumeroPublico from '../components/NumeroPublico'
 import { obtenerSolicitudesPrestador } from '../services/solicitudesPrestadorService'
 import {
   obtenerActividadRecientePrestador,
@@ -205,9 +206,8 @@ function PanelPrestador() {
                         <strong>
                           {obtenerNombreServicio(solicitud)}
                         </strong>
-                        <p>
-                          ID de solicitud: {solicitud.id ?? 'No disponible'}
-                        </p>
+                        <NumeroPublico numero={solicitud.numero} />
+                        <NumeroPublico numero={solicitud.cliente?.numero} etiqueta="Número de cliente" />
                       </div>
 
                       <span className="panel-prestador-estado">

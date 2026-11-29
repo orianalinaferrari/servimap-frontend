@@ -1,5 +1,11 @@
 # Foto en el avatar de sesión — 02/11/2026
 
+**Actualización 28/11/2026:** el avatar admite foto de CLIENTE y PRESTADOR desde
+`fotoPerfil` de cuenta, incluido null explícito. El GET privado del prestador
+queda como respaldo compatible solo cuando la respuesta antigua no incluye ese
+campo. Subida/eliminación de cuenta sincronizan sesión y perfil sin aceptar GET
+tardíos. Ver [contrato y evidencia actual](cierre-frontend-2026-11-28.md).
+
 Rama `fix/foto-perfil-prestador`, commit base conservado `254a0d08` y cambios posteriores de formulario URL preservados. Este informe acompaña el segundo commit local de integración; sin push, merge ni PR.
 
 ## Avatares revisados
