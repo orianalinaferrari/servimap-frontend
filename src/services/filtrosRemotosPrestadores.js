@@ -20,7 +20,7 @@ export function prepararFiltrosRemotos({ zona, presupuesto } = {}) {
     else if (zona.trim()) parametros.zona = zona.trim()
   }
   if (presupuesto != null && presupuesto !== '' && !(typeof presupuesto === 'string' && !presupuesto.trim())) {
-    const monto = ['string', 'number'].includes(typeof presupuesto) ? Number(presupuesto) : NaN
+    const monto = ['string', 'number'].includes(typeof presupuesto) ? Number(presupuesto) : Number.NaN
     if (!Number.isFinite(monto) || monto < 0) {
       errores.presupuesto = 'El presupuesto debe ser un número finito mayor o igual a cero.'
     } else parametros.presupuesto = monto
