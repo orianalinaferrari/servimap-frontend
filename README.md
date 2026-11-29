@@ -1,5 +1,9 @@
 # ServiMap
 
+**Cierre 29/11/2026:** 1129 tests, lint/build y QA con Node 24.22.3 aprobados;
+lecturas públicas reales verificadas, pruebas autenticadas aún simuladas.
+[Estado de las nueve mejoras y condiciones de despliegue](docs/cierre-frontend-2026-11-28.md#cierre-de-entrega--29112026).
+
 **Actualización 28/11/2026:** números públicos de cuenta/solicitud/cliente y fotos
 binarias para CLIENTE/PRESTADOR completados en integración local. Ver
 [manual de cuenta y solicitudes](docs/manual-cuenta-y-solicitudes.md) y
@@ -9,8 +13,8 @@ migraciones confirmados por el equipo; producción y despliegue conjunto por Val
 **Cierre local 26/11/2026:** integración de paginación, filtros remotos apagados,
 nombre y contraseña, fechas, mapa y regresiones. Estado vigente, contratos,
 dependencias de backend/profesora y plan de despliegue/rollback en
-[cierre integral del frontend](docs/cierre-frontend-2026-11-26.md). No está publicado
-ni certifica integración real. Las métricas/auditorías históricas de abajo conservan su fecha.
+[cierre integral del frontend](docs/cierre-frontend-2026-11-26.md). Esa evidencia histórica
+no certifica integración real. La rama actual está publicada en el PR #47.
 
 **Revisión del PR #31 (30/10/2026):** en `feature/sonarqube-seguridad-servimap`: 508 tests, lint/build correctos, audit npm con 0 vulnerabilidades y cobertura fusionada de 77,20% global (93,07% en `src`). La ejecución pull_request #37 del commit `064978e` aprobó CI y el Gate con cobertura nueva 94,1%, ratings A/A/A y hotspots 100%. Tras la estabilización (`9b61e2f`), las ejecuciones push #38 y pull_request #39 terminaron en éxito; también #40/#41 del commit `8a452ec` (redirección por rol). **Cambios locales posteriores, sin commit:** perfil de solo lectura del cliente, completar perfil del prestador tras el login y avatar con iniciales; 553 tests, lint/build y QA de navegador correctos; cobertura local fusionada 78,46% global (líneas + ramas) y 90,94% en `src`. Ver [causas, cambios y evidencia](docs/seguridad-sonarqube.md); las cifras de la entrega original que siguen son históricas respecto de esta revisión.
 
@@ -665,9 +669,9 @@ La revisión por patrones no detectó claves privadas, credenciales de base ni t
 | Estado | Alcance |
 | --- | --- |
 | Implementado | Módulos públicos/por rol descritos, servicios API y estados reales. |
-| Verificado localmente, 28/11 | 1123 tests en 88 archivos, lint/build y siete recorridos QA generales aprobados; fotos/números con 15 verificaciones por rol a cuatro anchos. API simulada; cobertura fusionada 96,37% líneas y 91,14% ramas. |
-| Verificado contra API publicada, histórico | Lecturas públicas, rechazos protegidos y CORS/preflight; sin escrituras reales. No certifica los contratos nuevos. |
-| Pendiente | E2E autenticado real con release backend actualizada, publicación autorizada, preview/CORS, Node 24 y CI/Sonar de estos commits, duplicación y aceptación de accesibilidad. |
+| Verificado localmente, 29/11 | 1129 tests en 88 archivos, lint/build y siete recorridos QA generales aprobados con Node 24.22.3; fotos/números y nombre/contraseña con 15 verificaciones por rol a cuatro anchos. API simulada; cobertura fusionada 96,39% líneas y 91,17% ramas. |
+| Verificado contra API publicada, 29/11 | Nueve lecturas y 65 controles de navegador público, cuatro marcadores, rechazos protegidos y CORS/preflight de fotos; sin escrituras reales. Sigue devolviendo array e ignorando zona/presupuesto inválidos: no certifica los contratos nuevos. |
+| Pendiente | E2E autenticado real con release backend actualizada, variables efectivas de preview/producción y CORS, CI/Sonar del nuevo commit, duplicación y aceptación de accesibilidad. |
 | Parcial | Búsqueda geográfica, filtros sobre conjuntos limitados y detalle de calificación tras recarga. |
 | Fuera del alcance implementado | Edición de email/DNI/rol/número de cuenta, propuestas/presupuestos, pagos, chat, agenda/fecha preferida, refresh token y finalización confirmada por cliente. |
 

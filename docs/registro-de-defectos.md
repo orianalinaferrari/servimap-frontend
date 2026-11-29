@@ -1,5 +1,12 @@
 # Registro de defectos – Frontend ServiMap (F-26)
 
+## Cierre de entrega — 29/11/2026
+
+QA-01: el verificador de GET reales rechazaba páginas válidas del directorio porque
+exigía array. Corregido sin cambios funcionales: admite ambos contratos y conserva
+validación de metadatos, duplicados, privacidad, CORS y ficha. Seis regresiones nuevas;
+ver [evidencias y límites](cierre-frontend-2026-11-28.md#cierre-de-entrega--29112026).
+
 ## Integración local — 26/11/2026
 
 | Defecto | Causa | Resolución y evidencia |

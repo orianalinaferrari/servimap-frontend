@@ -1,6 +1,7 @@
 # Cuenta y solicitudes — manual actualizado al 28/11/2026
 
-Estas funciones están preparadas en la rama local de integración. Su disponibilidad
+Estas funciones están preparadas en la rama de integración, publicada en el PR #47.
+La revalidación del 29/11 está en el [informe de cierre](cierre-frontend-2026-11-28.md#cierre-de-entrega--29112026). Su disponibilidad
 real depende de la publicación coordinada por Valen; este manual no afirma que la
 API de producción ya esté actualizada. Las consultas opcionales del Centro de ayuda
 quedan fuera de la entrega. Las diez preguntas frecuentes existentes siguen disponibles.

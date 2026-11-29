@@ -1,5 +1,13 @@
 # Casos de prueba – Frontend ServiMap (F-26)
 
+## Actualización 29/11/2026 — compatibilidad del verificador QA
+
+Seis casos nuevos en `LecturasQa.test.js`: página válida y ficha, página incorrecta,
+total negativo, totalPaginas incoherente, datos privados y registros duplicados.
+Se conserva la lectura del array anterior. Suite completa: 1129 tests en 88 archivos.
+Las lecturas públicas reales y las pruebas autenticadas simuladas se distinguen en
+el [cierre de entrega](cierre-frontend-2026-11-28.md#cierre-de-entrega--29112026).
+
 ## Actualización 28/11/2026 — números y fotos
 
 `NumerosFotosCuenta.test.jsx`: 66 casos nuevos; registro/login/GET, números

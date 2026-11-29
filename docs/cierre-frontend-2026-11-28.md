@@ -1,5 +1,8 @@
 # Cierre local: números públicos y fotos — 28/11/2026
 
+**Revalidación 29/11:** ver [cierre de entrega](#cierre-de-entrega--29112026).
+Los resultados del 28/11 se conservan como evidencia histórica.
+
 Base de trabajo verificada: `integration/cierre-frontend-servimap`, HEAD `9ed6dfd`,
 árbol limpio. Se trabaja sobre esa misma rama, sin fetch/merge de otras ramas,
 push, PR, despliegues, backend ni instalación de dependencias.
@@ -107,3 +110,72 @@ autorizada. No se atribuyen checks remotos anteriores a estos commits locales.
 Validaciones locales finales aprobadas: listo para publicar una rama de revisión
 cuando se autorice. La autorización de despliegue requiere completar la checklist;
 no hay una definición funcional pendiente de #4/#5/#9 con el contrato ahora confirmado.
+
+## Cierre de entrega — 29/11/2026
+
+Revisión sobre `92f0333`, PR #47 hacia main. Árbol inicialmente limpio.
+Actions #82, incluido scanner/Quality Gate, y Vercel aprobaron para ese HEAD;
+el equipo informó 5/5 checks y cero issues nuevos. Estos resultados no se atribuyen
+automáticamente al commit posterior de este cierre.
+
+| Mejora | Estado de frontend verificado |
+| --- | --- |
+| #1 Fechas | Ambos roles; creación/aceptación/finalización independientes, históricos null sin inferencias. |
+| #2 Paginación | Array anterior y contrato paginado, navegación, errores, respuestas tardías y protección PE-01. |
+| #3 Nombre | CLIENTE/PRESTADOR; solo PATCH nombre, confirmación, datos protegidos y sesión coherente. |
+| #4 Número de solicitud | Visible en listas/detalles/actividad; UUID solo para operaciones. |
+| #5 Número de usuario | Cuenta y cliente.numero de solicitudes, solo lectura, respaldo de DTO antiguos. |
+| #6 Duplicados | ADMIN conserva catálogo y borrador ante 409 de alta/edición; backend valida unicidad. |
+| #7 Reputación | Totales/promedio del servidor, moderación ADMIN y revalidación de vistas públicas y prestador. |
+| #8 Contraseña | Ambos roles; sin trim/persistencia de claves ni promesa de revocar otras sesiones. |
+| #9 Fotos | Ambos roles; PUT binario/DELETE, validación, errores, sincronización y descarte de otra sesión. |
+
+Zona/presupuesto remotos: preparados y probados con API simulada, desactivados por
+defecto. No se deduce soporte por respuesta paginada. Mapa independiente, sin
+paginación, con oficio remoto y promedio local; no replica zona/presupuesto/texto.
+
+Único defecto reproducido en este cierre: `scripts/qa/lecturas-reales.mjs` exigía
+un array para el directorio y rechazaba una página válida. Se conserva el contrato
+antiguo y se valida también la página (metadatos, cantidad, duplicados, privacidad,
+CORS y consulta de ficha). Seis regresiones nuevas; prueba positiva falló antes
+del arreglo y aprobó después. No hubo cambios de funcionalidades ni de Centro de ayuda.
+
+Contraste puntual con código backend develop: prestadores `3524fa6`, solicitudes
+`74f35c7`, auth `3f414d4`, reputación `6c89ebd`, mapa `29ba573`, fotos `b547086`.
+Coinciden con los contratos utilizados; leer develop no certifica su despliegue.
+
+### Evidencia nueva y límites
+
+- Node 24.22.3: 1129 tests aprobados en 88 archivos (seis nuevos); lint y build
+  aprobados, sin instalar dependencias. Advertencia conocida de chunk MapLibre.
+- QA de fotos/números: 15 controles por rol; nombre/contraseña concurrentes: 15
+  por rol, API simulada y cuatro anchos. Sin bloqueos ni errores JavaScript.
+- Siete recorridos QA generales y fusión V8 aprobados, 110 fuentes: **96,39 % de
+  líneas y 91,17 % de ramas**. Cobertura unitaria separada: 72,69 % y 84,41 %.
+  El bloque completo de integridad/alcance LCOV del workflow también aprobó.
+- Lecturas **reales**, sin credenciales/escrituras: nueve rutas/controladores
+  aprobados; catálogo 10, directorio 7, mapa 4, protegidos 401, ficha 200 y CORS.
+- Navegador público local contra API **real**: 65 controles, cuatro anchos, cuatro
+  marcadores, cero escrituras/credenciales y cero errores JavaScript/HTTP. No es
+  preview remoto ni integración autenticada de CLIENTE/PRESTADOR/ADMIN.
+- El backend publicado aún devuelve array; `presupuesto=-1` y `zona=%20` devuelven
+  200 con resultados, en lugar del 400 del contrato nuevo. No se habilitaron filtros.
+- OPTIONS de fotos PUT/DELETE desde `https://servimap-frontend.vercel.app`: 204,
+  origen permitido, métodos y Authorization/Content-Type presentes. No prueba que
+  PUT/DELETE autenticados o Blob estén operativos ni cubre el origen de cada preview.
+
+### Preparación de despliegue
+
+Se revisaron manual, diez FAQs, informe, casos QA, `.env.example`, `.env.production`,
+Vercel, CI y activación de filtros. Solo VITE_API_URL está definida en los env
+versionados; filtros ausentes. Node 24 en CI y rewrite SPA configurados. No se
+leyeron secretos ni se cambiaron variables. Las variables efectivas del dashboard
+Vercel no se pudieron certificar desde la configuración versionada.
+
+**LISTO para coordinar despliegue**, condicionado a Valen: confirmar release/origen
+con las nueve mejoras y migraciones, verificar variables efectivas y CORS de cada
+preview, almacenamiento Blob privado en backend y cuentas/datos autorizados para
+E2E CLIENTE/PRESTADOR/ADMIN. Ejecutar la checklist real anterior (incluida persistencia,
+recarga y nuevo login); activar filtros solo después de certificar semántica/totales
+en ese origen y reconstruir el frontend. Acordar par de releases y rollback compatible.
+Esto no autoriza merge ni despliegue, ni implica cerrar los PR anteriores.

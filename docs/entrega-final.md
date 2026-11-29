@@ -1,6 +1,6 @@
 # Entrega universitaria — auditoría del 29/10/2026
 
-La preparación actual para el 30/11/2026 está en el [cierre del 26/11](cierre-frontend-2026-11-26.md).
+La preparación actual para el 30/11/2026 está en el [cierre revalidado el 29/11](cierre-frontend-2026-11-28.md#cierre-de-entrega--29112026).
 La auditoría de abajo es histórica; sus métricas no sustituyen QA de la integración
 ni prueban disponibilidad de los contratos backend nuevos.
 
