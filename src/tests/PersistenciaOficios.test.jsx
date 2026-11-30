@@ -22,6 +22,31 @@ async function mostrar() { const resultado = render(<OficiosPrestador />); await
 function agregar(id) { fireEvent.change(screen.getByLabelText('Seleccionar oficio'), { target: { value: id } }); fireEvent.click(screen.getByRole('button', { name: 'Agregar oficio' })) }
 function guardar() { fireEvent.click(screen.getByRole('button', { name: 'Guardar oficios' })) }
 describe('Persistencia de oficios confirmada por PUT y GET', () => {
+  it('no guarda una lista vacía si hay un oficio seleccionado todavía sin agregar', async () => {
+    await mostrar()
+    fireEvent.change(screen.getByLabelText('Seleccionar oficio'), { target: { value: 'gas' } })
+    guardar()
+    await waitFor(() => expect(http.mock.calls.some(([, config]) => config.method === 'PUT')).toBe(false))
+    expect(screen.queryByText('Oficios guardados en el servidor.')).toBeNull()
+    expect(screen.getByRole('alert')).toHaveTextContent('Agregar oficio')
+    fireEvent.click(screen.getByRole('button', { name: 'Agregar oficio' }))
+    guardar()
+    await screen.findByText('Oficios guardados en el servidor.')
+    expect(JSON.parse(http.mock.calls.find(([, config]) => config.method === 'PUT')[1].body)).toEqual({ oficioIds: ['gas'] })
+  })
+  it('no pierde el oficio al pulsar Agregar y Guardar antes del siguiente render', async () => {
+    await mostrar()
+    fireEvent.change(screen.getByLabelText('Seleccionar oficio'), { target: { value: 'gas' } })
+    const botonAgregar = screen.getByRole('button', { name: 'Agregar oficio' })
+    const botonGuardar = screen.getByRole('button', { name: 'Guardar oficios' })
+    act(() => { botonAgregar.click(); botonGuardar.click() })
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Quitar Gasista' })).toBeInTheDocument())
+    expect(http.mock.calls.some(([, config]) => config.method === 'PUT' && JSON.parse(config.body).oficioIds.length === 0)).toBe(false)
+    expect(screen.queryByText('Oficios guardados en el servidor.')).toBeNull()
+    guardar()
+    await screen.findByText('Oficios guardados en el servidor.')
+    expect(JSON.parse(http.mock.calls.find(([, config]) => config.method === 'PUT')[1].body)).toEqual({ oficioIds: ['gas'] })
+  })
   it.each([['gas'], ['gas', 'elec']])('guarda y recupera %j tras desmontar y restablecer la sesión', async (...ids) => {
     const { unmount } = await mostrar()
     ids.forEach(agregar); guardar()
