@@ -1,5 +1,28 @@
 # Foto de perfil y confirmación de oficios — 01/11/2026
 
+## Corrección puntual posterior al PR #47: selección pendiente
+
+Rama `fix/persistencia-oficios-prestador`, desde `origin/main` (`ebe354f`).
+Se reprodujo con el bundle publicado y toda la API interceptada: seleccionar,
+ejecutar Agregar/Guardar antes del siguiente render envía `{oficioIds:[]}` desde
+el cierre anterior de Guardar. PUT y GET vacíos coinciden con ese payload; el
+servicio los acepta y la UI anuncia éxito, sustituyendo el oficio recién agregado
+por la lista vacía. Seleccionar y guardar sin Agregar también produce ese envío.
+La verificación PUT/GET no detecta intención de selección fuera del payload.
+
+El guardado se detiene mientras la selección siga pendiente de incorporarse.
+No envía HTTP ni anuncia éxito; después de Agregar y renderizar se puede guardar
+el UUID de catálogo. Se conserva el vaciado intencional de oficios, sin selección
+pendiente, y la comparación estricta existente entre IDs enviados, PUT y GET.
+
+Dos regresiones nuevas fallaron antes del arreglo. Resultado: 40 tests afectados,
+lint y build aprobados con Node 24.22.3; aviso conocido de chunk MapLibre.
+Chrome local confirmó bloqueo del PUT vacío, guardado con UUID, nuevo GET,
+recarga y perfil; toda la API fue simulada/interceptada, sin escrituras reales.
+Esto demuestra un defecto frontend reproducible; para atribuirle la sesión concreta
+reportada aún falta el payload PUT real y los campos `id/oficios` de PUT y GET
+posteriores (sin Authorization/cookies/tokens). No se modificó backend ni se desplegó.
+
 **Actualización 28/11/2026:** el límite histórico de foto solo por URL queda
 superado por PUT binario/DELETE `/api/auth/me/foto` para ambos roles. Se conservan
 URLs anteriores y sus respaldos. El contrato y pruebas de oficios siguen vigentes;
